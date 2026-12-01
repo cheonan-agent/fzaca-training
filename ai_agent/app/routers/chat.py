@@ -1,0 +1,54 @@
+# app/routers/chat.py
+import logging
+
+from fastapi import APIRouter, HTTPException, Path, status
+
+from app.config import SYSTEM_PROMPT
+from app.conversation import Conversation, ConversationError
+from app.llm import LLMError, generate_reply
+from app.models import SESSION_ID_PATTERN, ChatRequest, ChatResponse, Message
+
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/chat", tags=["chat"])
+
+
+def open_conversation(session_id: str) -> Conversation:
+    conv = Conversation.load(session_id)
+    if len(conv) == 0:
+        conv.add("system", SYSTEM_PROMPT)
+    return conv
+
+
+@router.post("", response_model=ChatResponse)
+async def chat(req: ChatRequest):
+    logger.info("[%s] 질문 수신 (%d자)", req.session_id, len(req.message))
+    conv = open_conversation(req.session_id)
+
+    try:
+        conv.add("user", req.message)
+    except ConversationError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    try:
+        reply = await generate_reply(conv.messages)
+    except LLMError as e:
+        logger.exception("[%s] LLM 호출 실패", req.session_id)
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
+
+    conv.add("assistant", reply)
+    conv.save()
+    logger.info("[%s] 응답 완료 (누적 질문 %d개)", req.session_id, conv.user_turns)
+    return ChatResponse(session_id=req.session_id, reply=reply, turns=conv.user_turns)
+
+
+@router.get("/{session_id}/history", response_model=list[Message])
+def history(session_id: str = Path(pattern=SESSION_ID_PATTERN)):
+    conv = Conversation.load(session_id)
+    return [m for m in conv.messages if m["role"] != "system"]
+
+
+@router.delete("/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+def reset(session_id: str = Path(pattern=SESSION_ID_PATTERN)):
+    conv = Conversation(session_id)
+    conv.save()
+    logger.info("[%s] 대화 초기화", session_id)

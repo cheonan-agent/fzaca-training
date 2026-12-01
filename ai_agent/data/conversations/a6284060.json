@@ -1,0 +1,22 @@
+[
+  {
+    "role": "system",
+    "content": "너는 에이랩 주식회사의 사내 규정 도우미다. 모르는 내용은 모른다고 답한다."
+  },
+  {
+    "role": "user",
+    "content": "우와 streamlit이다~"
+  },
+  {
+    "role": "assistant",
+    "content": "그러게요~ Streamlit으로 간단한 웹 앱 만들기 참 좋죠! 😄"
+  },
+  {
+    "role": "user",
+    "content": "아닌데? 어려운데?"
+  },
+  {
+    "role": "assistant",
+    "content": "아, 제가 너무 쉽게 말했네요. Streamlit도 상태 관리나 화면 구성, 배포까지 들어가면 꽤 까다롭죠. 지금 어떤 부분이 가장 어렵나요?"
+  }
+]
