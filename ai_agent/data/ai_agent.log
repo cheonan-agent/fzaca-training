@@ -1,91 +1,27 @@
-2026-11-26 12:14:47 [INFO] ai_agent - 질문 수신: 15
-2026-11-26 12:14:47 [INFO] ai_agent - 질문 수신: 열다섯
-2026-11-26 12:14:47 [ERROR] ai_agent - 숫자 변환 실패
-Traceback (most recent call last):
-  File "C:\Users\user\github\fzaca-training\ai_agent\step01\logging_file.py", line 18, in handle
-    days = int(question)
-ValueError: invalid literal for int() with base 10: '열다섯'
-2026-12-01 15:16:49,906 [INFO] app.routers.chat - [user03] 질문 수신 (8자)
-2026-12-01 15:16:51,610 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 15:16:51,616 [INFO] app.llm - LLM 응답 완료 (토큰 96)
-2026-12-01 15:16:51,618 [INFO] app.routers.chat - [user03] 응답 완료 (누적 질문 1개)
-2026-12-01 15:17:14,075 [INFO] app.routers.chat - [user03] 질문 수신 (7자)
-2026-12-01 15:17:15,631 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 15:17:15,632 [INFO] app.llm - LLM 응답 완료 (토큰 173)
-2026-12-01 15:17:15,633 [INFO] app.routers.chat - [user03] 응답 완료 (누적 질문 2개)
-2026-12-01 15:20:39,495 [INFO] app.routers.chat - [user03] 대화 초기화
-2026-12-01 15:20:47,014 [INFO] app.routers.chat - [user04] 대화 초기화
-2026-12-01 15:28:45,427 [INFO] app.routers.chat - [user01] 질문 수신 (9자)
-2026-12-01 15:28:47,161 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 15:28:47,169 [INFO] app.llm - LLM 응답 완료 (토큰 204)
-2026-12-01 15:28:47,171 [INFO] app.routers.chat - [user01] 응답 완료 (누적 질문 4개)
-2026-12-01 15:29:01,878 [INFO] app.routers.chat - [user01] 질문 수신 (9자)
-2026-12-01 15:29:03,280 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 15:29:03,281 [INFO] app.llm - LLM 응답 완료 (토큰 291)
-2026-12-01 15:29:03,283 [INFO] app.routers.chat - [user01] 응답 완료 (누적 질문 5개)
-2026-12-01 15:29:05,563 [INFO] app.routers.chat - [user01] 질문 수신 (9자)
-2026-12-01 15:29:06,778 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 15:29:06,779 [INFO] app.llm - LLM 응답 완료 (토큰 389)
-2026-12-01 15:29:06,781 [INFO] app.routers.chat - [user01] 응답 완료 (누적 질문 6개)
-2026-12-01 15:32:54,776 [INFO] app.routers.chat - [test01] 대화 초기화
-2026-12-01 15:33:28,236 [INFO] app.routers.chat - [user01] 질문 수신 (9자)
-2026-12-01 15:33:30,289 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 15:33:30,295 [INFO] app.llm - LLM 응답 완료 (토큰 497)
-2026-12-01 15:33:30,297 [INFO] app.routers.chat - [user01] 응답 완료 (누적 질문 7개)
-2026-12-01 15:33:34,589 [INFO] app.routers.chat - [test01] 대화 초기화
-2026-12-01 15:34:35,031 [INFO] app.routers.chat - [test01] 대화 초기화
-2026-12-01 15:35:47,030 [INFO] app.routers.chat - [user01] 질문 수신 (9자)
-2026-12-01 15:35:48,994 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 15:35:49,002 [INFO] app.llm - LLM 응답 완료 (토큰 613)
-2026-12-01 15:35:49,004 [INFO] app.routers.chat - [user01] 응답 완료 (누적 질문 8개)
-2026-12-01 15:35:52,835 [INFO] app.routers.chat - [test01] 질문 수신 (9자)
-2026-12-01 15:36:07,758 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 15:36:07,760 [INFO] app.llm - LLM 응답 완료 (토큰 134)
-2026-12-01 15:36:07,761 [INFO] app.routers.chat - [test01] 응답 완료 (누적 질문 1개)
-2026-12-01 15:36:07,776 [INFO] app.routers.chat - [test01] 질문 수신 (14자)
-2026-12-01 15:36:09,477 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 15:36:09,478 [INFO] app.llm - LLM 응답 완료 (토큰 196)
-2026-12-01 15:36:09,479 [INFO] app.routers.chat - [test01] 응답 완료 (누적 질문 2개)
-2026-12-01 15:36:09,513 [INFO] app.routers.chat - [test01] 질문 수신 (3자)
-2026-12-01 15:36:09,548 [INFO] app.routers.chat - [test01] 대화 초기화
-2026-12-01 16:06:51,433 [INFO] app.routers.chat - [user01] 질문 수신 (9자)
-2026-12-01 16:06:53,236 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:06:53,242 [INFO] app.llm - LLM 응답 완료 (토큰 714)
-2026-12-01 16:06:53,244 [INFO] app.routers.chat - [user01] 응답 완료 (누적 질문 9개)
-2026-12-01 16:07:20,009 [INFO] app.routers.chat - [user01] 질문 수신 (9자)
-2026-12-01 16:07:21,400 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:07:21,407 [INFO] app.llm - LLM 응답 완료 (토큰 804)
-2026-12-01 16:07:21,409 [INFO] app.routers.chat - [user01] 응답 완료 (누적 질문 10개)
-2026-12-01 16:14:10,217 [INFO] app.routers.chat - [57f85c57] 질문 수신 (2자)
-2026-12-01 16:14:11,283 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:14:11,294 [INFO] app.llm - LLM 응답 완료 (토큰 70)
-2026-12-01 16:14:11,296 [INFO] app.routers.chat - [57f85c57] 응답 완료 (누적 질문 1개)
-2026-12-01 16:14:32,354 [INFO] app.routers.chat - [57f85c57] 질문 수신 (4자)
-2026-12-01 16:14:33,380 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:14:33,381 [INFO] app.llm - LLM 응답 완료 (토큰 104)
-2026-12-01 16:14:33,382 [INFO] app.routers.chat - [57f85c57] 응답 완료 (누적 질문 2개)
-2026-12-01 16:19:12,300 [INFO] app.routers.chat - [2d2ffe0c] 질문 수신 (5자)
-2026-12-01 16:19:13,330 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:19:13,331 [INFO] app.llm - LLM 응답 완료 (토큰 60)
-2026-12-01 16:19:13,332 [INFO] app.routers.chat - [2d2ffe0c] 응답 완료 (누적 질문 1개)
-2026-12-01 16:19:16,639 [INFO] app.routers.chat - [2d2ffe0c] 질문 수신 (9자)
-2026-12-01 16:19:17,967 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:19:17,969 [INFO] app.llm - LLM 응답 완료 (토큰 95)
-2026-12-01 16:19:17,970 [INFO] app.routers.chat - [2d2ffe0c] 응답 완료 (누적 질문 2개)
-2026-12-01 16:19:24,631 [INFO] app.routers.chat - [a6284060] 질문 수신 (5자)
-2026-12-01 16:19:25,733 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:19:25,734 [INFO] app.llm - LLM 응답 완료 (토큰 74)
-2026-12-01 16:19:25,735 [INFO] app.routers.chat - [a6284060] 응답 완료 (누적 질문 1개)
-2026-12-01 16:19:30,614 [INFO] app.routers.chat - [a6284060] 질문 수신 (4자)
-2026-12-01 16:19:31,861 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:19:31,893 [INFO] app.llm - LLM 응답 완료 (토큰 117)
-2026-12-01 16:19:31,895 [INFO] app.routers.chat - [a6284060] 응답 완료 (누적 질문 2개)
-2026-12-01 16:20:57,495 [INFO] app.routers.chat - [a6284060] 대화 초기화
-2026-12-01 16:25:46,939 [INFO] app.routers.chat - [a6284060] 질문 수신 (15자)
-2026-12-01 16:25:48,483 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:25:48,485 [INFO] app.llm - LLM 응답 완료 (토큰 67)
-2026-12-01 16:25:48,487 [INFO] app.routers.chat - [a6284060] 응답 완료 (누적 질문 1개)
-2026-12-01 16:25:54,035 [INFO] app.routers.chat - [a6284060] 질문 수신 (10자)
-2026-12-01 16:25:55,744 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-12-01 16:25:55,745 [INFO] app.llm - LLM 응답 완료 (토큰 123)
-2026-12-01 16:25:55,747 [INFO] app.routers.chat - [a6284060] 응답 완료 (누적 질문 2개)
+2026-12-02 12:27:34,187 [INFO] app.routers.chat - [user01] 질문 수신 (9자)
+2026-12-02 12:27:36,262 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-02 12:27:36,316 [INFO] app.llm - LLM 응답 완료 (입력 819 / 캐시 0 / 출력 58 토큰, $0.0001109)
+2026-12-02 12:27:57,941 [INFO] app.routers.chat - [user03] 질문 수신 (9자)
+2026-12-02 12:28:00,627 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-02 12:28:00,628 [INFO] app.llm - LLM 응답 완료 (입력 46 / 캐시 0 / 출력 53 토큰, $0.0000311)
+2026-12-02 12:28:10,235 [INFO] app.routers.chat - [user03] 질문 수신 (5자)
+2026-12-02 12:28:11,579 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-02 12:28:11,583 [INFO] app.llm - LLM 응답 완료 (입력 42 / 캐시 0 / 출력 17 토큰, $0.0000127)
+2026-12-02 17:38:07,040 [INFO] app.routers.chat - [997dfb28] 질문 수신 (4자)
+2026-12-02 17:38:08,664 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-02 17:38:08,737 [INFO] app.llm - LLM 응답 완료 (입력 184 / 캐시 0 / 출력 34 토큰, $0.0000354)
+2026-12-02 17:38:08,750 [INFO] app.routers.chat - [997dfb28] 보낼 메시지 2/2개, 약 182토큰
+2026-12-02 17:38:10,811 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-02 17:38:10,812 [INFO] app.llm - LLM 응답 완료 (입력 184 / 캐시 0 / 출력 34 토큰, $0.0000354)
+2026-12-02 17:38:55,274 [INFO] app.routers.chat - [a128f074] 질문 수신 (4자)
+2026-12-02 17:38:55,290 [INFO] app.routers.chat - [a128f074] 보낼 메시지 2/2개, 약 182토큰
+2026-12-02 17:38:57,237 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-02 17:38:57,292 [INFO] app.llm - LLM 응답 완료 (입력 184 / 캐시 0 / 출력 33 토큰, $0.0000349)
+2026-12-02 17:42:48,760 [INFO] app.routers.chat - [ccd41675] 질문 수신 (4자)
+2026-12-02 17:42:48,776 [INFO] app.routers.chat - [ccd41675] 보낼 메시지 2/2개, 약 180토큰
+2026-12-02 17:42:51,000 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-02 17:42:51,080 [INFO] app.llm - LLM 응답 완료 (입력 182 / 캐시 0 / 출력 42 토큰, $0.0000392)
+2026-12-02 17:48:40,623 [INFO] app.routers.chat - [27d54d6a] 질문 수신 (9자)
+2026-12-02 17:48:40,643 [INFO] app.routers.chat - [27d54d6a] 보낼 메시지 2/2개, 약 180토큰
+2026-12-02 17:48:42,307 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-02 17:48:42,376 [INFO] app.llm - LLM 응답 완료 (입력 182 / 캐시 0 / 출력 48 토큰, $0.0000422)
