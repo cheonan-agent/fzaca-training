@@ -27,10 +27,14 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000, examples=["연차는 며칠이야?"])
 
 
+# app/models.py (변경 부분)
 class ChatResponse(BaseModel):
     session_id: str
     reply: str
     turns: int
+    category: str = "기타"
+    found_in_rules: bool = False
+    sources: list[str] = []
 
 
 class ConversationData(BaseModel):

@@ -2,7 +2,7 @@
 import asyncio
 import logging
 
-from app.llm import generate_reply
+from app.llm_regacy import generate_reply
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s - %(message)s")
 

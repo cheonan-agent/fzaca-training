@@ -25,3 +25,58 @@
 2026-12-02 17:48:40,643 [INFO] app.routers.chat - [27d54d6a] 보낼 메시지 2/2개, 약 180토큰
 2026-12-02 17:48:42,307 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
 2026-12-02 17:48:42,376 [INFO] app.llm - LLM 응답 완료 (입력 182 / 캐시 0 / 출력 48 토큰, $0.0000422)
+2026-12-03 12:39:49,577 [INFO] app.routers.chat - [11bb7dd5] 질문 수신 (4자)
+2026-12-03 12:39:49,596 [INFO] app.routers.chat - [11bb7dd5] 보낼 메시지 2/2개, 약 182토큰
+2026-12-03 12:39:52,217 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 12:39:52,282 [INFO] app.llm - LLM 응답 완료 (입력 184 / 출력 34 / 그중 추론 0 토큰)
+2026-12-03 12:39:52,283 [INFO] app.routers.chat - [11bb7dd5] 응답 완료 (누적 질문 1개)
+2026-12-03 12:39:57,511 [INFO] app.routers.chat - [11bb7dd5] 질문 수신 (13자)
+2026-12-03 12:39:57,512 [INFO] app.routers.chat - [11bb7dd5] 보낼 메시지 4/4개, 약 231토큰
+2026-12-03 12:39:59,814 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 12:39:59,815 [INFO] app.llm - LLM 응답 완료 (입력 235 / 출력 31 / 그중 추론 0 토큰)
+2026-12-03 12:39:59,817 [INFO] app.routers.chat - [11bb7dd5] 응답 완료 (누적 질문 2개)
+2026-12-03 14:34:24,243 [INFO] app.routers.chat - [05a7df57] 질문 수신 (2자)
+2026-12-03 14:34:24,260 [INFO] app.routers.chat - [05a7df57] 보낼 메시지 2/2개, 약 178토큰
+2026-12-03 14:34:26,610 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 14:34:26,687 [INFO] app.llm - LLM 응답 완료 (입력 700 / 출력 54 / 그중 추론 0 토큰)
+2026-12-03 14:34:26,688 [INFO] app.routers.chat - [05a7df57] 응답 완료 (누적 질문 1개, 분류 기타)
+2026-12-03 14:34:29,004 [INFO] app.routers.chat - [05a7df57] 질문 수신 (10자)
+2026-12-03 14:34:29,005 [INFO] app.routers.chat - [05a7df57] 보낼 메시지 4/4개, 약 221토큰
+2026-12-03 14:34:30,579 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 14:34:30,581 [INFO] app.llm - LLM 응답 완료 (입력 745 / 출력 64 / 그중 추론 0 토큰)
+2026-12-03 14:34:30,582 [INFO] app.routers.chat - [05a7df57] 응답 완료 (누적 질문 2개, 분류 연차)
+2026-12-03 14:34:48,125 [INFO] app.routers.chat - [05a7df57] 질문 수신 (16자)
+2026-12-03 14:34:48,126 [INFO] app.routers.chat - [05a7df57] 보낼 메시지 6/6개, 약 278토큰
+2026-12-03 14:34:50,283 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 14:34:50,285 [INFO] app.llm - LLM 응답 완료 (입력 804 / 출력 81 / 그중 추론 0 토큰)
+2026-12-03 14:34:50,286 [INFO] app.routers.chat - [05a7df57] 응답 완료 (누적 질문 3개, 분류 기타)
+2026-12-03 14:38:38,032 [INFO] app.routers.chat - [ebcea166] 질문 수신 (7자)
+2026-12-03 14:38:38,033 [INFO] app.routers.chat - [ebcea166] 보낼 메시지 2/2개, 약 183토큰
+2026-12-03 14:38:40,706 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 14:38:40,708 [INFO] app.llm - LLM 응답 완료 (입력 705 / 출력 60 / 그중 추론 0 토큰)
+2026-12-03 14:38:40,710 [INFO] app.routers.chat - [ebcea166] 응답 완료 (누적 질문 1개, 분류 기타)
+2026-12-03 14:44:34,926 [INFO] app.routers.chat - [ca4d094b] 질문 수신 (11자)
+2026-12-03 14:44:34,943 [INFO] app.routers.chat - [ca4d094b] 보낼 메시지 2/2개, 약 183토큰
+2026-12-03 14:44:36,828 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 14:44:36,922 [INFO] app.llm - LLM 응답 완료 (입력 705 / 출력 63 / 그중 추론 0 토큰)
+2026-12-03 14:44:36,924 [INFO] app.routers.chat - [ca4d094b] 응답 완료 (누적 질문 1개, 분류 기타)
+2026-12-03 14:44:41,760 [INFO] app.routers.chat - [ca4d094b] 질문 수신 (10자)
+2026-12-03 14:44:41,761 [INFO] app.routers.chat - [ca4d094b] 보낼 메시지 4/4개, 약 236토큰
+2026-12-03 14:44:43,528 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 14:44:43,531 [INFO] app.llm - LLM 응답 완료 (입력 760 / 출력 61 / 그중 추론 0 토큰)
+2026-12-03 14:44:43,532 [INFO] app.routers.chat - [ca4d094b] 응답 완료 (누적 질문 2개, 분류 기타)
+2026-12-03 14:44:48,218 [INFO] app.routers.chat - [ca4d094b] 질문 수신 (8자)
+2026-12-03 14:44:48,220 [INFO] app.routers.chat - [ca4d094b] 보낼 메시지 6/6개, 약 284토큰
+2026-12-03 14:44:51,726 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 14:44:51,728 [INFO] app.llm - LLM 응답 완료 (입력 810 / 출력 85 / 그중 추론 0 토큰)
+2026-12-03 14:44:51,729 [INFO] app.routers.chat - [ca4d094b] 응답 완료 (누적 질문 3개, 분류 기타)
+2026-12-03 14:46:59,542 [INFO] app.routers.chat - [ca4d094b] 질문 수신 (16자)
+2026-12-03 14:46:59,544 [INFO] app.routers.chat - [ca4d094b] 보낼 메시지 8/8개, 약 364토큰
+2026-12-03 14:47:02,066 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 14:47:02,068 [INFO] app.llm - LLM 응답 완료 (입력 892 / 출력 74 / 그중 추론 0 토큰)
+2026-12-03 14:47:02,070 [INFO] app.routers.chat - [ca4d094b] 응답 완료 (누적 질문 4개, 분류 기타)
+2026-12-03 14:47:10,100 [INFO] app.routers.chat - [ca4d094b] 질문 수신 (14자)
+2026-12-03 14:47:10,102 [INFO] app.routers.chat - [ca4d094b] 보낼 메시지 10/10개, 약 430토큰
+2026-12-03 14:47:12,891 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-03 14:47:12,893 [INFO] app.llm - LLM 응답 완료 (입력 960 / 출력 93 / 그중 추론 0 토큰)
+2026-12-03 14:47:12,894 [INFO] app.routers.chat - [ca4d094b] 응답 완료 (누적 질문 5개, 분류 기타)

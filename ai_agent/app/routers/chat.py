@@ -6,8 +6,9 @@ from fastapi import APIRouter, HTTPException, Path, status
 from app.config import HISTORY_TOKEN_BUDGET, SYSTEM_PROMPT
 from app.history import count_messages, trim_by_tokens
 from app.conversation import Conversation, ConversationError
-from app.llm import LLMError, generate_reply
+from app.llm import LLMError, generate_answer
 from app.models import SESSION_ID_PATTERN, ChatRequest, ChatResponse, Message
+from app.llm import LLMError, generate_answer
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -42,16 +43,22 @@ async def chat(req: ChatRequest):
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
 
     try:
-        reply = await generate_reply(to_send)
+        result, _ = await generate_answer(to_send)  # 사용량(두 번째 값)은 6장 평가에서 쓴다
     except LLMError as e:
         logger.exception("[%s] LLM 호출 실패", req.session_id)
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
 
-    conv.add("assistant", reply)
+    conv.add("assistant", result.answer)
     conv.save()
-    logger.info("[%s] 응답 완료 (누적 질문 %d개)", req.session_id, conv.user_turns)
-    return ChatResponse(session_id=req.session_id, reply=reply, turns=conv.user_turns)
-
+    logger.info("[%s] 응답 완료 (누적 질문 %d개, 분류 %s)", req.session_id, conv.user_turns, result.category)
+    return ChatResponse(
+        session_id=req.session_id,
+        reply=result.answer,
+        turns=conv.user_turns,
+        category=result.category,
+        found_in_rules=result.found_in_rules,
+        sources=result.sources,
+    )
 
 @router.get("/{session_id}/history", response_model=list[Message])
 def history(session_id: str = Path(pattern=SESSION_ID_PATTERN)):

@@ -1,6 +1,6 @@
 # step02/trim_demo.py
 from app.config import SYSTEM_PROMPT
-from app.history import count_messages, trim_by_tokens
+from app.history import count_messages, trim_by_tokens, trim_by_turns
 
 messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 turns = [
@@ -17,3 +17,8 @@ for budget in [1000, 300, 220]:
     trimmed = trim_by_tokens(messages, budget)
     first_user = next(m["content"] for m in trimmed if m["role"] == "user")
     print(f"예산 {budget:>4}: {len(trimmed)}개, {count_messages(trimmed)}토큰 | 첫 질문: {first_user}")
+
+
+# system과 마지막 질문 1개 + 그 앞 질문·답변 2쌍만 남는다
+trimmed = trim_by_turns(messages, 2)
+print(trimmed)

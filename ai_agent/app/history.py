@@ -49,3 +49,14 @@ def trim_by_tokens(messages: list[Message], budget: int) -> list[Message]:
         kept.pop(0)
 
     return system + kept
+
+
+# 도전 — app/history.py에 추가
+def trim_by_turns(messages: list[Message], max_turns: int) -> list[Message]:
+    """system과 마지막 질문은 남기고, 그 앞의 질문·답변 쌍을 max_turns개만 남긴다."""
+    system = [m for m in messages if m["role"] == "system"]
+    rest = [m for m in messages if m["role"] != "system"]
+    last = rest[-1:] if rest and rest[-1]["role"] == "user" else []
+    history = rest[: len(rest) - len(last)]
+    kept = history[-max_turns * 2 :] if max_turns > 0 else []
+    return system + kept + last

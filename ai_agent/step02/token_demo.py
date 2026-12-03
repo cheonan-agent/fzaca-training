@@ -4,9 +4,9 @@ import tiktoken
 enc = tiktoken.get_encoding("o200k_base")
 
 samples = [
-    "How many vacation days do I have?",
-    "연차는 며칠이야?",
-    "연차는 사용일 3일 전까지 전자결재로 신청해야 한다.",
+    "What can i do for you?",
+    "아 배고프잖슴~",
+    "집에 가고 싶다면 운영사무소에 연락을 해야됨.",
 ]
 for text in samples:
     tokens = enc.encode(text)

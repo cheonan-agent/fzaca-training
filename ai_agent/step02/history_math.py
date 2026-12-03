@@ -16,3 +16,15 @@ for turn in range(1, 21):
 
 print(f"\n20턴 입력 비용: ${total * PRICE_INPUT:.4f}")
 print(f"매번 첫 턴만큼만 보냈다면: {20 * (SYSTEM + QUESTION):,}토큰")
+
+# 확장 — step02/history_math.py에 추가
+print("확장 — step02/history_math.py에 추가\n\n")
+KEEP = 6          # 최근 메시지 6개 = 질문·답변 3쌍
+history_msgs = []  # 메시지마다 토큰 수
+total_trim = 0
+for turn in range(1, 21):
+    recent = history_msgs[-KEEP:]
+    total_trim += SYSTEM + sum(recent) + QUESTION
+    history_msgs += [QUESTION, ANSWER]
+print(f"잘라내기 없음: {total:,}토큰 / 최근 6개만: {total_trim:,}토큰")
+
