@@ -1,2 +1,7 @@
-# api key
+# API 키
 .env
+
+# 실행하면서 생기는 파일
+data/*.log
+data/conversations/
+evals/results/

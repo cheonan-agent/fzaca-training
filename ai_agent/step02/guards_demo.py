@@ -11,6 +11,10 @@ answers = [
     ChatAnswer(answer="재택근무는 주 2회 가능합니다.", category="근무시간", found_in_rules=True, sources=["제7조"]),
     ChatAnswer(answer="첫째, 미리 신청하세요. 둘째, 팀장에게 알리세요. 셋째, 결재를 올리세요. 넷째, 일정을 공유하세요.", category="연차", found_in_rules=False, sources=["2조"]),
 ]
+answers += [
+    ChatAnswer(answer="노트북 반출은 보안팀 승인이 필요합니다", category="보안", found_in_rules=True, sources=["제4조", "제4항"]),
+    ChatAnswer(answer="연차는 보통 휴가와 같습니다. 3일 전에 신청합니다.", category="연차", found_in_rules=True, sources=["제2조"]),
+]
 for a in answers:
     problems = check_answer(a) + check_sources_exist(a, regulations)
     print("통과" if not problems else f"문제 {len(problems)}개: {problems}")
