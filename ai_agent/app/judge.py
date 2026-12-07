@@ -1,5 +1,6 @@
 # app/judge.py
 import openai
+from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field, ValidationError
 
 from app import llm
@@ -12,6 +13,9 @@ class JudgeResult(BaseModel):
     grounded: bool = Field(description="답변의 사실이 모두 근거에서 확인되거나, 모른다고 정직하게 답했으면 true")
     answers_question: bool = Field(description="질문에 맞게 답했거나 모른다고 정직하게 답했으면 true")
 
+judge_model = ChatOpenAI(
+    model=MODEL_NAME, use_responses_api=True, reasoning={"effort": JUDGE_EFFORT}, timeout=60, max_retries=2
+).with_structured_output(JudgeResult)
 
 async def judge_answer(question: str, context: str | None, answer: str) -> JudgeResult:
     payload = (
@@ -19,16 +23,11 @@ async def judge_answer(question: str, context: str | None, answer: str) -> Judge
         f"<근거>\n{context or '(제공된 근거 없음)'}\n</근거>\n"
         f"<답변>\n{answer}\n</답변>"
     )
+    messages = [{"role": "system", "content": load_prompt("judge")}, {"role": "user", "content": payload}]
     try:
-        response = await llm.client.responses.parse(
-            model=MODEL_NAME,
-            instructions=load_prompt("judge"),
-            input=payload,
-            text_format=JudgeResult,
-            reasoning={"effort": JUDGE_EFFORT},
-        )
+        result = await judge_model.ainvoke(messages)
     except (openai.APIError, ValidationError) as e:  # llm.py와 같은 방식으로 LLMError 하나로 바꾼다
         raise llm.LLMError("채점자 호출에 실패했다") from e
-    if response.output_parsed is None:
+    if result is None:
         raise llm.LLMError("채점 결과를 받지 못했다")
-    return response.output_parsed
+    return result

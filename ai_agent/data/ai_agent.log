@@ -167,3 +167,18 @@
 2026-12-04 14:44:46,148 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
 2026-12-04 14:44:46,149 [INFO] app.llm - LLM 응답 완료 (입력 993 / 출력 68 / 그중 추론 0 토큰)
 2026-12-04 14:44:46,151 [INFO] app.routers.chat - [4eb742a6] 응답 완료 (누적 질문 2개, 분류 연차)
+2026-12-07 11:24:45,145 [INFO] app.routers.chat - [ab8a7868] 질문 수신 (13자)
+2026-12-07 11:24:45,191 [INFO] app.routers.chat - [ab8a7868] 보낼 메시지 2/2개, 약 415토큰
+2026-12-07 11:24:46,738 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-07 11:24:46,832 [INFO] app.llm - LLM 응답 완료 (입력 937 / 출력 55 / 그중 추론 0 토큰)
+2026-12-07 11:24:46,833 [INFO] app.routers.chat - [ab8a7868] 응답 완료 (누적 질문 1개, 분류 기타)
+2026-12-07 11:27:13,811 [INFO] app.routers.chat - [4e4820f1] 질문 수신 (14자)
+2026-12-07 11:27:13,824 [INFO] app.routers.chat - [4e4820f1] 보낼 메시지 2/2개, 약 418토큰
+2026-12-07 11:27:16,801 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-07 11:27:16,899 [INFO] app.llm - LLM 응답 완료 (입력 940 / 출력 55 / 그중 추론 0 토큰)
+2026-12-07 11:27:16,900 [INFO] app.routers.chat - [4e4820f1] 응답 완료 (누적 질문 1개, 분류 기타)
+2026-12-07 11:27:33,375 [INFO] app.routers.chat - [4e4820f1] 질문 수신 (11자)
+2026-12-07 11:27:33,377 [INFO] app.routers.chat - [4e4820f1] 보낼 메시지 4/4개, 약 464토큰
+2026-12-07 11:27:34,910 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-07 11:27:34,920 [INFO] app.llm - LLM 응답 완료 (입력 988 / 출력 63 / 그중 추론 0 토큰)
+2026-12-07 11:27:34,921 [INFO] app.routers.chat - [4e4820f1] 응답 완료 (누적 질문 2개, 분류 연차)
