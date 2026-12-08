@@ -4,4 +4,7 @@
 # 실행하면서 생기는 파일
 data/*.log
 data/conversations/
-evals/results/
+evals/results/4
+
+data/vectordb/
+data/practice_*/
