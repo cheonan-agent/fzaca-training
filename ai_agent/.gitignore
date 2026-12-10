@@ -1,5 +1,8 @@
 # API 키
+# Environment variables
 .env
+.env.*
+!.env.example
 
 # 실행하면서 생기는 파일
 data/*.log
