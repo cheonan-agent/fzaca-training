@@ -1,0 +1,179 @@
+# 2026-12-10
+
+## Class (Classification)
+
+```
+동물 <--- 포유류 <--- 강아지
+               <--- 고슴도치
+
+강이 = 강아지()
+강이 타입? -> 강아지
+강이 타입? -> 포유류
+강이 타입? -> 동물
+
+아지 = 강아지()
+아지 타입? -> 동물
+오동이 = 고슴도치()
+오동이 타입? -> 동물
+```
+
+```python
+class 동물():
+    xxx
+
+class 포유류(동물):
+    # [xxx]
+    yyy
+
+class 강아지(포유류):
+    #[xxx,
+    # yyy]
+    ggg
+```
+
+## 상속 예제
+
+```python
+# 부모 클래스: Animal
+class Animal:
+    """동물의 기본 행동을 정의하는 부모 클래스"""
+
+    def __init__(self, name: str) -> None:
+        """Animal 초기화 메서드"""
+        self.name: str = name
+        print(f"새로운 동물 '{self.name}'이 생성되었습니다.")
+
+    def eat(self) -> None:
+        """먹이를 먹는 행동"""
+        print(f"{self.name}이(가) 먹이를 먹습니다.")
+
+    def sleep(self) -> None:
+        """잠을 자는 행동"""
+        print(f"{self.name}이(가) 잠을 잡니다.")
+
+
+# 자식 클래스: Dog
+class Dog(Animal):
+    """Animal 클래스를 상속받는 개 클래스"""
+
+    def __init__(self, name: str, breed: str) -> None:
+        """Dog 초기화 메서드"""
+        super().__init__(name)
+        self.breed: str = breed
+        print(f"'{self.name}'는 {self.breed}입니다.")
+
+    def bark(self) -> None:
+        """짖는 행동"""
+        print(f"{self.name}이(가) 멍멍 짖습니다!")
+
+
+# 자식 클래스: Cat
+class Cat(Animal):
+    """Animal 클래스를 상속받는 고양이 클래스"""
+
+    def __init__(self, name: str, color: str) -> None:
+        """Cat 초기화 메서드"""
+        super().__init__(name)
+        self.color: str = color
+        print(f"'{self.name}'는 {self.color}색 고양이입니다.")
+
+    def meow(self) -> None:
+        """울음소리 내는 행동"""
+        print(f"{self.name}이(가) 야옹하고 울었습니다.")
+
+
+if __name__ == "__main__":
+    # Dog와 Cat 객체 생성
+    my_dog: Dog = Dog("바둑이", "진돗개")
+    my_cat: Cat = Cat("나비", "흰색")
+
+    # 상속받은 메서드 사용
+    my_dog.eat()
+    my_cat.sleep()
+
+    # 자식 클래스만의 고유한 메서드 사용
+    my_dog.bark()
+    my_cat.meow()
+```
+
+```bash
+새로운 동물 '바둑이'이 생성되었습니다.
+'바둑이'는 진돗개입니다.
+새로운 동물 '나비'이 생성되었습니다.
+'나비'는 흰색색 고양이입니다.
+바둑이이(가) 먹이를 먹습니다.
+나비이(가) 잠을 잡니다.
+바둑이이(가) 멍멍 짖습니다!
+나비이(가) 야옹하고 울었습니다.
+>>>
+```
+
+실행코드
+변수 <---- 컴포넌트
+외부에서 주입
+
+## @chain
+
+잘 이해 안되면 ```@chain```으로 데코레이터를 쓰면 chain을 사용 할 수 있구나 그냥 외워서 넘어가야함
+
+```python
+from langchain_core.runnables import chain
+from app.rag.store import get_vectorstore
+store = get_vectorstore()
+
+
+@chain
+def search_titles(question: str) -> list[str]:
+    """질문 → 검색된 조항의 '번호 (제목)' 목록"""
+    docs = store.similarity_search(question, k=3)
+    return [f"{d.metadata['article']} ({d.metadata['title']})" for d in docs]
+
+
+print(search_titles.invoke("야근하면 휴가로 받을 수 있어?"))
+```
+
+데코레이터가 적용된 뒤의 ```search_titles```는 더 이상 함수가 아니라 ```RunnableLambda``` 객체
+
+**"함수인데 클래스 객체처럼 쓴다"** 기보다는, 이름은 그대로 두고 함수를 ```Runnable``` 객체로 바꿔치기
+
+### 데코레이터가 하는 일
+
+```python
+@chain
+def search_titles(question: str) -> list[str]:
+    ...
+```
+
+```python
+def search_titles(question: str) -> list[str]:
+    ...
+search_titles = chain(search_titles)   # 내부적으로 RunnableLambda(search_titles)를 만들어 돌려줌
+```
+
+두 코드는 의미가 같다.
+
+```bash
+print(type(search_titles))   # <class 'langchain_core.runnables.base.RunnableLambda'>
+```
+
+## assign
+
+assign은 입력받은 값에 추가하는거
+
+```python
+return (
+    RunnablePassthrough.assign(docs=itemgetter("question") | retriever)
+    | RunnablePassthrough.assign(messages=RunnableLambda(build_messages))
+    | RunnablePassthrough.assign(answer=itemgetter("messages") | RunnableLambda(generate_answer))
+    | RunnablePassthrough.assign(articles=lambda x: [d.metadata["article"] for d in x["docs"]])
+)
+```
+
+```
+return 부품
+
+부품1 : 입력받은 값(docs: 입력값에 **question** key의 value값을 꺼내서 retriever에 넣어주고 나온 값)에 추가
+부품2 : 입력받은 값(messages: 입력값에 **docs** key의 value값을 꺼내서 build_messages에 넣어주고 나온 값)
+부품3 : 입력받은 값(answer: 입력값에 **messages** key의 value값을 꺼내서 generate_answer에 넣어주고 나온 값)
+
+```

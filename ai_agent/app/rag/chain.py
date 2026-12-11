@@ -14,11 +14,13 @@ from app.rag.store import get_vectorstore
 
 def format_docs(docs: list[Document]) -> str:
     """검색된 조항들을 프롬프트에 넣을 글 하나로 만든다."""
+    # for d in docs:  print(f"format_docs()함수 안의 d.page_content : {type(d.page_content)}") # 디버깅
     return "\n\n".join(d.page_content for d in docs)
 
 
 def build_messages(inputs: dict) -> list[dict[str, str]]:
     """grounded.md에 검색된 조항을 채워 메시지를 조립한다. (STEP 02 build_messages와 같은 모양)"""
+    print(f"\n! 디버깅 format_docs(inputs['docs']) : {format_docs(inputs["docs"])} 디버깅 !\n") # 디버깅
     system = load_prompt("grounded", system=SYSTEM_PROMPT, regulations=format_docs(inputs["docs"]))
     return [{"role": "system", "content": system}, {"role": "user", "content": inputs["question"]}]
 
