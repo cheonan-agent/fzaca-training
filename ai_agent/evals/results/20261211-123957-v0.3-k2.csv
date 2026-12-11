@@ -1,0 +1,5 @@
+﻿id,type,검색된 조항,정답 조항,정답 검색됨,실패 이유
+f03,format,제42조 제57조 제58조 제78조,제40조 제43조 제51조,False,문장이 4개다 (최대 3개)
+d10,document,제31조 제34조 제33조 제24조,제27조,False,found_in_rules False (기대 True) / '3일' 없음
+d12,document,제17조 제33조 제24조 제12조,제29조,False,found_in_rules False (기대 True) / '차감하지 않|차감되지 않|빠지지 않' 없음
+d13,document,제24조 제13조 제33조 제31조,제14조 제34조,False,found_in_rules False (기대 True) / '보상 휴가|보상휴가' 없음 / '3개월' 없음

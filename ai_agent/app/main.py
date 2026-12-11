@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
-from app.routers import chat, memos
+from app.routers import ask, chat, memos
 
 Path("data").mkdir(exist_ok=True)
 logging.basicConfig(
@@ -19,6 +19,7 @@ logging.basicConfig(
 app = FastAPI(title="사내 규정 도우미 API", version="0.2.0")
 app.include_router(chat.router)
 app.include_router(memos.router)
+app.include_router(ask.router)
 
 
 @app.get("/health")

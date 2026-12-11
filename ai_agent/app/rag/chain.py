@@ -20,7 +20,7 @@ def format_docs(docs: list[Document]) -> str:
 
 def build_messages(inputs: dict) -> list[dict[str, str]]:
     """grounded.md에 검색된 조항을 채워 메시지를 조립한다. (STEP 02 build_messages와 같은 모양)"""
-    print(f"\n! 디버깅 format_docs(inputs['docs']) : {format_docs(inputs["docs"])} 디버깅 !\n") # 디버깅
+    #print(f"\n! 디버깅 format_docs(inputs['docs']) : {format_docs(inputs["docs"])} 디버깅 !\n") # 디버깅
     system = load_prompt("grounded", system=SYSTEM_PROMPT, regulations=format_docs(inputs["docs"]))
     return [{"role": "system", "content": system}, {"role": "user", "content": inputs["question"]}]
 

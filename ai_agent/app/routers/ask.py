@@ -6,17 +6,19 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.guards import check_answer, check_sources_exist, looks_like_injection
+from app.config import TOP_K
 from app.llm import LLMError
 from app.rag.chain import build_rag_chain, format_docs
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ask", tags=["ask"])
 
-rag_chain = None  # 첫 질문 때 만든다 (서버를 켤 때 벡터 DB를 만드느라 멈추지 않게)
-
+#rag_chain = None  # 첫 질문 때 만든다 (서버를 켤 때 벡터 DB를 만드느라 멈추지 않게)
+rag_chains = {}  # k마다 체인을 하나씩 만들어 둔다
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000, examples=["연차는 며칠 전에 신청해야 해?"])
+    k: int = Field(default=TOP_K, ge=1, le=10)  # 검색할 조항 수
 
 
 class Context(BaseModel):
@@ -38,11 +40,11 @@ async def ask(req: AskRequest):
     global rag_chain
     if looks_like_injection(req.question):
         logger.warning("프롬프트 인젝션 의심 입력")
-
+    
     try:
-        if rag_chain is None:  # 벡터 DB를 새로 만들 때도 임베딩을 부르므로 try 안에서 만든다
-            rag_chain = build_rag_chain()
-        state = await rag_chain.ainvoke({"question": req.question})
+        if req.k not in rag_chains:
+            rag_chains[req.k] = build_rag_chain(k=req.k)
+        state = await rag_chains[req.k].ainvoke({"question": req.question})
     except LLMError as e:
         logger.exception("RAG 답변 실패")
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))

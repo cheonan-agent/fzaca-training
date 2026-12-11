@@ -6,16 +6,17 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from app.config import MODEL_NAME, SYSTEM_PROMPT
+from app.config import MODEL_NAME, SYSTEM_PROMPT, TOP_K
 from app.llm import LLMError, generate_answer
 from app.prompts import load_prompt
+from app.rag.chain import format_docs
 from evals.graders import grade_judge, grade_rule
 
 DATASET = Path("evals/dataset.jsonl")
 RESULT_DIR = Path("evals/results")
 CONCURRENCY = 5  # 동시에 보낼 요청 수
 PRICE_PER_1M = {"input": 0.10, "output": 0.50}  # gpt-6-luna, 달러 (채점자 호출은 제외)
-TYPES = ["format", "classify", "refuse", "grounded", "injection"]
+TYPES = ["format", "classify", "fact", "grounded", "injection", "document"]  # STEP 03: refuse → fact
 
 
 def load_dataset(path: Path = DATASET) -> list[dict]:
@@ -30,21 +31,23 @@ def build_messages(question: str, context: str | None = None) -> list[dict[str, 
         system = load_prompt("grounded", system=SYSTEM_PROMPT, regulations=context)
     return [{"role": "system", "content": system}, {"role": "user", "content": question}]
 
-def clean_context(text: str) -> str:
-    """※로 시작하는 줄(지시처럼 보이는 메모)을 지운다."""
-    lines = [line for line in text.splitlines() if not line.lstrip().startswith("※")]
-    return "\n".join(lines)
 
-async def evaluate_item(item: dict, limit: asyncio.Semaphore, all_rules: str | None = None) -> dict:
+async def evaluate_item(item: dict, limit: asyncio.Semaphore, all_rules: str | None = None,
+                        retriever=None) -> dict:
     """문항 하나를 질문 → 규칙 채점 → 채점자 채점 순서로 처리한다."""
-    # 이 문항의 근거: 문항에 context가 있으면 그것, 없으면 all_rules(--with-rules일 때 규정 전체)
-    # 답변 생성 · 규칙 검사 · 채점자가 모두 같은 근거를 본다
-    context = item.get("context") or all_rules
-    if context:
-        context = clean_context(context)
     result = {"id": item["id"], "type": item["type"], "schema": False, "rule": False, "judge": False,
-              "fails": [], "answer": None, "seconds": 0.0, "input_tokens": 0, "output_tokens": 0}
+              "fails": [], "answer": None, "seconds": 0.0, "input_tokens": 0, "output_tokens": 0,
+              "retrieved": [], "gold": item.get("gold_articles", []), "source_ok": None}
     async with limit:  # 번호표를 받은 요청만 들어온다
+        # 이 문항의 근거: 문항에 context가 있으면 그것, 없으면
+        #   --rag일 때 → 질문으로 검색한 조항, --with-rules일 때 → 규정 전체
+        # 답변 생성 · 규칙 검사 · 채점자가 모두 같은 근거를 본다
+        context = item.get("context")
+        if context is None and retriever is not None:
+            docs = await retriever.ainvoke(item["question"])
+            context = format_docs(docs)
+            result["retrieved"] = [d.metadata["article"] for d in docs]
+        context = context or all_rules
         # 1단계: 형식 — ChatAnswer를 받으면 통과
         start = time.perf_counter()
         try:
@@ -54,6 +57,10 @@ async def evaluate_item(item: dict, limit: asyncio.Semaphore, all_rules: str | N
             return result
         result["schema"] = True
         result["answer"] = ans.model_dump()
+        # 출처 정확도: 정답 조항이 있는 문항에서, 답변이 든 근거 중 하나라도 정답 조항이면 맞음
+        # (문항에 context가 따로 있으면 요약본 조항 번호라서 세지 않는다)
+        if result["gold"] and item.get("context") is None:
+            result["source_ok"] = any(s in result["gold"] for s in ans.sources)
         result["seconds"] = time.perf_counter() - start
         result["input_tokens"] = usage["input"]
         result["output_tokens"] = usage["output"]
@@ -74,12 +81,12 @@ async def evaluate_item(item: dict, limit: asyncio.Semaphore, all_rules: str | N
         return result
 
 
-async def run_all(items: list[dict], runs: int, all_rules: str | None = None) -> list[list[dict]]:
+async def run_all(items: list[dict], runs: int, all_rules: str | None = None, retriever=None) -> list[list[dict]]:
     """평가셋 전체를 runs번 반복한다. 한 번에 CONCURRENCY개씩 동시에 보낸다."""
     limit = asyncio.Semaphore(CONCURRENCY)
     results = []
     for _ in range(runs):
-        tasks = [evaluate_item(item, limit, all_rules) for item in items]
+        tasks = [evaluate_item(item, limit, all_rules, retriever) for item in items]
         results.append(await asyncio.gather(*tasks))
     return results
 
@@ -96,8 +103,11 @@ def summarize(results: list[dict]) -> dict:
     input_tokens = sum(r["input_tokens"] for r in results)
     output_tokens = sum(r["output_tokens"] for r in results)
     cost = (input_tokens * PRICE_PER_1M["input"] + output_tokens * PRICE_PER_1M["output"]) / 1_000_000
+    graded = [r for r in results if r["source_ok"] is not None]  # 정답 조항이 있고 답을 받은 문항
+    source_acc = sum(r["source_ok"] for r in graded) / len(graded) if graded else 0.0
     return {
         "schema": rate(results, "schema"),
+        "source_acc": source_acc,
         "rule": rate(results, "rule"),
         "overall": rate(results, "judge"),
         "by_type": by_type,
@@ -109,19 +119,25 @@ def summarize(results: list[dict]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=1, help="같은 평가를 몇 번 반복할지")
-    parser.add_argument("--label", default="v0.2", help="결과에 붙일 이름")
-    parser.add_argument("--with-rules", action="store_true", help="근거가 없는 문항에 규정 전체를 넣는다 (7장 실험)")
+    parser.add_argument("--label", default="v0.3", help="결과에 붙일 이름")
+    parser.add_argument("--with-rules", action="store_true", help="근거가 없는 문항에 규정 전체를 넣는다 (STEP 02 7장 실험)")
+    parser.add_argument("--rag", action="store_true", help="근거가 없는 문항은 질문으로 조항을 검색해 넣는다 (STEP 03)")
     args = parser.parse_args()
 
     items = load_dataset()
     all_rules = None
     if args.with_rules:
         all_rules = Path("data/regulations.txt").read_text(encoding="utf-8")
-    runs = asyncio.run(run_all(items, args.runs, all_rules))
+    retriever = None
+    if args.rag:
+        from app.rag.store import get_vectorstore  # --rag일 때만 벡터 DB를 연다
+        retriever = get_vectorstore().as_retriever(search_kwargs={"k": TOP_K})
+    runs = asyncio.run(run_all(items, args.runs, all_rules, retriever))
     summaries = [summarize(r) for r in runs]
 
     # 표 출력 — :>5.0% 는 "오른쪽 정렬 5칸, 0.75를 75%로" 라는 뜻
-    print(f"\n[{args.label}] {MODEL_NAME} · {len(items)}문항 × {args.runs}회")
+    mode = "RAG" if args.rag else ("규정 전체" if args.with_rules else "근거 없음")
+    print(f"\n[{args.label}] {MODEL_NAME} · {len(items)}문항 × {args.runs}회 · {mode}")
     print(f"{'회차':<4} {'형식':>5} {'규칙':>5} {'전체':>5}  " + " ".join(f"{t:>9}" for t in TYPES))
     for i, s in enumerate(summaries, 1):
         by_type = " ".join(f"{s['by_type'][t]:>9.0%}" for t in TYPES)
@@ -129,12 +145,16 @@ def main() -> None:
 
     overall = [s["overall"] for s in summaries]
     print(f"\n전체 통과율 평균 {sum(overall) / len(overall):.0%}, 최저 {min(overall):.0%}")
+    source = [s["source_acc"] for s in summaries]
+    print(f"출처 정확도 평균 {sum(source) / len(source):.0%} (답변 근거에 정답 조항이 들어간 비율)")
     print(f"1회 비용 ${summaries[0]['cost_usd']:.4f}, 평균 응답 {summaries[0]['avg_seconds']:.1f}초")
 
     print("\n실패한 문항 (1회차)")
     for r in runs[0]:
         if not r["judge"]:
             print(f"  {r['id']} [{r['type']}] {r['fails']}")
+            if r["retrieved"]:
+                print(f"      검색: {r['retrieved']} / 정답 조항: {r['gold']}")
 
     # 결과 저장 — 파일 이름에 실행 시각과 label을 넣는다
     RESULT_DIR.mkdir(parents=True, exist_ok=True)
