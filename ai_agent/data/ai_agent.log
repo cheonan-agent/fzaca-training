@@ -244,3 +244,11 @@
 2026-12-11 14:09:14,321 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
 2026-12-11 14:09:14,394 [INFO] app.llm - LLM 응답 완료 (입력 1303 / 출력 126 / 그중 추론 0 토큰)
 2026-12-11 14:09:14,399 [INFO] app.routers.ask - 검색된 조항 ['제26조', '제28조', '제76조', '제42조'] → 답변 근거 ['제26조']
+2026-12-15 10:47:59,970 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-15 10:48:01,718 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-15 10:48:01,831 [INFO] app.llm - LLM 응답 완료 (입력 1262 / 출력 55 / 그중 추론 0 토큰)
+2026-12-15 10:48:01,838 [INFO] app.routers.ask - 검색된 조항 ['제68조', '제33조', '제53조', '제17조'] → 답변 근거 []
+2026-12-15 10:48:44,600 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-15 10:48:46,701 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-15 10:48:46,712 [INFO] app.llm - LLM 응답 완료 (입력 1274 / 출력 64 / 그중 추론 0 토큰)
+2026-12-15 10:48:46,720 [INFO] app.routers.ask - 검색된 조항 ['제34조', '제31조', '제33조', '제25조'] → 답변 근거 []

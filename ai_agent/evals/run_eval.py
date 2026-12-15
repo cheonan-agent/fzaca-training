@@ -130,8 +130,8 @@ def main() -> None:
         all_rules = Path("data/regulations.txt").read_text(encoding="utf-8")
     retriever = None
     if args.rag:
-        from app.rag.store import get_vectorstore  # --rag일 때만 벡터 DB를 연다
-        retriever = get_vectorstore().as_retriever(search_kwargs={"k": TOP_K})
+        from app.rag.chain import build_retriever  # 챗봇과 같은 검색기
+        retriever = build_retriever(TOP_K)
     runs = asyncio.run(run_all(items, args.runs, all_rules, retriever))
     summaries = [summarize(r) for r in runs]
 
