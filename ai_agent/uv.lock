@@ -22,6 +22,7 @@ dependencies = [
     { name = "grandalf" },
     { name = "httpx" },
     { name = "jupyter" },
+    { name = "kiwipiepy" },
     { name = "langchain" },
     { name = "langchain-chroma" },
     { name = "langchain-openai" },
@@ -33,6 +34,7 @@ dependencies = [
     { name = "pypdf" },
     { name = "python-docx" },
     { name = "python-dotenv" },
+    { name = "rank-bm25" },
     { name = "requests" },
     { name = "streamlit" },
     { name = "tiktoken" },
@@ -50,6 +52,7 @@ requires-dist = [
     { name = "grandalf", specifier = ">=0.8" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "jupyter", specifier = ">=1.1.1" },
+    { name = "kiwipiepy", specifier = ">=0.26.0" },
     { name = "langchain", specifier = ">=1.5.2" },
     { name = "langchain-chroma", specifier = ">=1.2.0" },
     { name = "langchain-openai", specifier = ">=1.8.6" },
@@ -61,6 +64,7 @@ requires-dist = [
     { name = "pypdf", specifier = ">=7.3.0" },
     { name = "python-docx", specifier = ">=1.2.0" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "rank-bm25", specifier = ">=0.2.2" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "streamlit", specifier = ">=1.67.0" },
     { name = "tiktoken", specifier = ">=0.14.0" },
@@ -1733,6 +1737,35 @@ sdist = { url = "https://files.pythonhosted.org/packages/21/8b/e739cf9066ad5037a
 wheels = [
     { url = "https://files.pythonhosted.org/packages/33/ef/6d27fc118f58cb24886da413545a7efb0853d405fddbfd8b2d9ac09fbed4/jupyterlab_widgets-3.0.17-py3-none-any.whl", hash = "sha256:40ac1e9955acf116c4d995d9bfa082d86ad9ec6d91c4f134827cf5e0a5eb75e0", size = 217292, upload-time = "2026-08-18T08:52:15.47Z" },
 ]
+
+[[package]]
+name = "kiwipiepy"
+version = "0.26.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "kiwipiepy-model" },
+    { name = "numpy" },
+    { name = "tqdm" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/4b/7a/5d4096dd5a9bb25a5e33a80828e5315331caab4024e39fe0409f75d50479/kiwipiepy-0.26.0.tar.gz", hash = "sha256:aaf041ce151173b3414bc6669f0561a5e42006e3e07c2f4247049fe7bfc372dc", size = 2621505, upload-time = "2026-12-14T17:26:43.174Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9f/50/bf94f8d3a70a00f8f92b389123b93f16dd140f8eaedf365d4eec52daf646/kiwipiepy-0.26.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:b733d343f4b05046727721cb30ff405edf2f8511e5604e3fa60172b0f9a90354", size = 15732684, upload-time = "2026-12-14T17:49:34.572Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/e4/db228cdfa1f4da7193c327927e1cf28dc703bbbaef880b2aec5e571eae54/kiwipiepy-0.26.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:1960f00dd35dfcc5811ca2da5f5e0a6e4f34728607c0bdad45922fce35df7e19", size = 6247614, upload-time = "2026-12-14T17:41:29.585Z" },
+    { url = "https://files.pythonhosted.org/packages/30/7e/4da7a2547fb851332e519acd86d92263b94c4d8201d5b9ea3078e2bfdf35/kiwipiepy-0.26.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:4c3695cce85012adf41f71ca6d622e03fbc421387cd8eb0731cfa6df9904acf7", size = 5406778, upload-time = "2026-12-14T17:51:56.849Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/d2/78202bfdcdd4b27895ad0a4717688030be55faf2074cac14ef9950d5593a/kiwipiepy-0.26.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:18b0176e299a5a0ca90d575596edab2835cdb3e62d8ffb1d5e5ceff3698f879e", size = 11957060, upload-time = "2026-12-14T18:12:52.194Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/af/6409ac023825da422c78c20a8363b9a4ba3d2540e68a87551462eab0cacb/kiwipiepy-0.26.0-cp314-cp314t-win_amd64.whl", hash = "sha256:ca1d929544745f609f18a5f1a8e8556df394d8e62ba783436ca7b22aaf04669b", size = 4225053, upload-time = "2026-12-14T17:54:59Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/0c/4973fd94e50019aa52ba3d9a35ed33f235dd2ec1e0df886b799a70ccd0da/kiwipiepy-0.26.0-cp39-abi3-macosx_10_14_x86_64.whl", hash = "sha256:c34d30761784b8099143e86a2b804eb3b19d74eff3b9788594da0b0fe54dece6", size = 15719151, upload-time = "2026-12-14T17:58:30.554Z" },
+    { url = "https://files.pythonhosted.org/packages/85/91/4a13b328d26590d55c74d3fd13544be97f2e7eced077c0b8575c5ed0de8e/kiwipiepy-0.26.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:0cfd606d5a27640bf232c2c3e55497974902c6539039b0c4e52274c48b1064c2", size = 6236156, upload-time = "2026-12-14T17:32:10.967Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/66/0af2f0282cc3a791bf38c947c15a0ca1be853e355e32785d38ff8d4e9fef/kiwipiepy-0.26.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:cc70a9a9db2ace677fbcc8f3946091b3a38dc4a0a169d2058a0d4d1f8d558b01", size = 5404994, upload-time = "2026-12-14T17:51:58.134Z" },
+    { url = "https://files.pythonhosted.org/packages/74/a7/c112c432e25d18abd023bcaaa714f6a79555d8b0a00cf7291212eac49027/kiwipiepy-0.26.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:804aa5ccedc511a6ff636d16111e66787b34439e42f76ed465ddd34e4782dd0e", size = 11957426, upload-time = "2026-12-14T18:12:55.009Z" },
+    { url = "https://files.pythonhosted.org/packages/62/f3/d0199769bc8af5023cea2e510b41da47bf4dc212e5f4cea458dc60bc391f/kiwipiepy-0.26.0-cp39-abi3-win_amd64.whl", hash = "sha256:fbb1610b7757577e329cfc49af90607fd1ec43d888cbee2bc7fc031b1f0eade7", size = 3949802, upload-time = "2026-12-14T17:52:26.17Z" },
+]
+
+[[package]]
+name = "kiwipiepy-model"
+version = "0.26.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b2/a3/4c00792cd2317f844663783ed56c47da7aff7baf7c57fe8c2e93af77b187/kiwipiepy_model-0.26.0.tar.gz", hash = "sha256:79d1782ae762dba69e2379b311a705b2babfdb791a766d879800b2e5b534e9d4", size = 98317614, upload-time = "2026-12-14T18:13:15.793Z" }
 
 [[package]]
 name = "kubernetes"
@@ -3760,6 +3793,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/79/8b/76c7d325e11d97cb8eb5e261c3759e9ed6664735afbf32fdded5b580690c/qdrant_client-1.15.1.tar.gz", hash = "sha256:631f1f3caebfad0fd0c1fba98f41be81d9962b7bf3ca653bed3b727c0e0cbe0e", size = 295297, upload-time = "2025-07-31T19:35:19.627Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ef/33/d8df6a2b214ffbe4138db9a1efe3248f67dc3c671f82308bea1582ecbbb7/qdrant_client-1.15.1-py3-none-any.whl", hash = "sha256:2b975099b378382f6ca1cfb43f0d59e541be6e16a5892f282a4b8de7eff5cb63", size = 337331, upload-time = "2025-07-31T19:35:17.539Z" },
+]
+
+[[package]]
+name = "rank-bm25"
+version = "0.2.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fc/0a/f9579384aa017d8b4c15613f86954b92a95a93d641cc849182467cf0bb3b/rank_bm25-0.2.2.tar.gz", hash = "sha256:096ccef76f8188563419aaf384a02f0ea459503fdf77901378d4fd9d87e5e51d", size = 8347, upload-time = "2022-02-16T12:10:52.196Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2a/21/f691fb2613100a62b3fa91e9988c991e9ca5b89ea31c0d3152a3210344f9/rank_bm25-0.2.2-py3-none-any.whl", hash = "sha256:7bd4a95571adadfc271746fa146a4bcfd89c0cf731e49c3d1ad863290adbe8ae", size = 8584, upload-time = "2022-02-16T12:10:50.626Z" },
 ]
 
 [[package]]

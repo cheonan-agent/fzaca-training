@@ -1,0 +1,11 @@
+﻿id,faithfulness,relevancy,precision,recall,weakest
+d01,0.83,0.67,1.00,1.00,relevancy
+d04,0.67,0.57,1.00,1.00,relevancy
+d05,0.75,0.67,1.00,1.00,relevancy
+d06,0.75,0.70,1.00,1.00,relevancy
+d07,0.67,0.81,1.00,1.00,faithfulness
+d08,0.67,0.77,1.00,1.00,faithfulness
+d10,0.33,0.00,0.00,0.00,relevancy
+d12,0.33,0.00,0.00,0.00,relevancy
+d13,0.33,0.00,0.00,0.00,relevancy
+d19,0.67,0.45,0.33,1.00,precision
