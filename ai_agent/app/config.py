@@ -19,3 +19,7 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
 RULES_PATH = os.getenv("RULES_PATH", "data/docs/alab_rules.pdf")
 VECTORDB_DIR = os.getenv("VECTORDB_DIR", "data/vectordb")
 TOP_K = int(os.getenv("TOP_K", "4"))
+
+# STEP 04 — 검색 방법 설정
+SEARCH_MODE = os.getenv("SEARCH_MODE", "vector")  # vector | keyword | hybrid
+QUERY_REWRITE = os.getenv("QUERY_REWRITE", "none")  # none | rewrite | multi

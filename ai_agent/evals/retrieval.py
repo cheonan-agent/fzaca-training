@@ -6,7 +6,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from app.config import TOP_K
+from app.config import QUERY_REWRITE, SEARCH_MODE, TOP_K
 from app.rag.chain import build_retriever
 from evals.run_eval import load_dataset
 
@@ -68,14 +68,16 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--k", type=int, default=TOP_K, help="가져올 조항 수")
     parser.add_argument("--label", default="baseline", help="기록에 붙일 이름")
+    parser.add_argument("--search", default=SEARCH_MODE, choices=["vector", "keyword", "hybrid"], help="검색 방법 (4장)")
+    parser.add_argument("--rewrite", default=QUERY_REWRITE, choices=["none", "rewrite", "multi"], help="질문 다시 쓰기 (5장)")
     args = parser.parse_args()
 
     items = retrieval_items(load_dataset())
-    retriever = build_retriever(k=args.k)
+    retriever = build_retriever(k=args.k, search=args.search, rewrite=args.rewrite)
     rows = asyncio.run(run(items, retriever))
     s = summarize(rows)
 
-    settings = f"k={args.k}"
+    settings = f"k={args.k} search={args.search} rewrite={args.rewrite}"
     print(f"\n[{args.label}] {len(rows)}문항 · {settings}")
     print(f"Hit@{args.k} {s['hit']:.0%} · MRR {s['mrr']:.2f} · Recall@{args.k} {s['recall']:.0%} · 문항당 {s['seconds']:.2f}초")
     # 확장 — evals/retrieval.py의 main()에서 Hit 줄 바로 아래에 추가
