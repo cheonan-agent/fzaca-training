@@ -7,7 +7,9 @@
 # 실행하면서 생기는 파일
 data/*.log
 data/conversations/
-evals/results/4
-
+evals/results/
 data/vectordb/
 data/practice_*/
+
+# 모델 폴더
+models/

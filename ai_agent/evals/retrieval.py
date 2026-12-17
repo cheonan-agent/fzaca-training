@@ -6,7 +6,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from app.config import QUERY_REWRITE, SEARCH_MODE, TOP_K
+from app.config import RERANKER, QUERY_REWRITE, SEARCH_MODE, TOP_K
 from app.rag.chain import build_retriever
 from evals.run_eval import load_dataset
 
@@ -70,24 +70,24 @@ def main() -> None:
     parser.add_argument("--label", default="baseline", help="기록에 붙일 이름")
     parser.add_argument("--search", default=SEARCH_MODE, choices=["vector", "keyword", "hybrid"], help="검색 방법 (4장)")
     parser.add_argument("--rewrite", default=QUERY_REWRITE, choices=["none", "rewrite", "multi"], help="질문 다시 쓰기 (5장)")
+    parser.add_argument("--reranker", default=RERANKER, choices=["none", "flashrank", "cross-encoder"], help="리랭커 (6장)")
     args = parser.parse_args()
 
     items = retrieval_items(load_dataset())
-    retriever = build_retriever(k=args.k, search=args.search, rewrite=args.rewrite)
+    retriever = build_retriever(k=args.k, search=args.search, rewrite=args.rewrite, reranker=args.reranker)
     rows = asyncio.run(run(items, retriever))
     s = summarize(rows)
 
-    settings = f"k={args.k} search={args.search} rewrite={args.rewrite}"
+    settings = f"k={args.k} search={args.search} rewrite={args.rewrite} reranker={args.reranker}"
     print(f"\n[{args.label}] {len(rows)}문항 · {settings}")
     print(f"Hit@{args.k} {s['hit']:.0%} · MRR {s['mrr']:.2f} · Recall@{args.k} {s['recall']:.0%} · 문항당 {s['seconds']:.2f}초")
-    # 확장 — evals/retrieval.py의 main()에서 Hit 줄 바로 아래에 추가
     types = dict.fromkeys(r["type"] for r in rows)  # 처음 나온 순서대로, 중복 없이
     by_type = []
     for t in types:
         group = [r for r in rows if r["type"] == t]
         by_type.append(f"{t} {sum(r['hit'] for r in group) / len(group):.0%}")
-    
     print("유형별 Hit: " + " · ".join(by_type))
+    
     print("\n정답 조항을 못 찾은 문항")
     for r in rows:
         if not r["hit"]:

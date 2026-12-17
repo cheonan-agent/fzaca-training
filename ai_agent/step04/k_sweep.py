@@ -7,6 +7,6 @@ from evals.run_eval import load_dataset
 
 items = retrieval_items(load_dataset())
 print(f"{'k':>3} {'Hit@k':>7} {'MRR':>6} {'Recall@k':>9}")
-for k in [1, 2, 4, 8, 10, 20]:
+for k in [1, 2, 4, 8,10,20]:
     s = summarize(asyncio.run(run(items, build_retriever(k=k))))
     print(f"{k:>3} {s['hit']:>7.0%} {s['mrr']:>6.2f} {s['recall']:>9.0%}")

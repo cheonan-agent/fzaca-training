@@ -1,10 +1,31 @@
 ﻿시각,label,문항 수,설정,hit,mrr,recall,초
-2026-12-15 10:35,baseline,32,k=4,0.875,0.802,0.854,0.34
-2026-12-15 10:46,v0.3-vector,32,k=4,0.875,0.802,0.854,0.31
-2026-12-15 11:17,v0.3-k2,27,k=2,0.815,0.796,0.790,0.35
+2026-12-15 10:32,v0.3-vector,27,k=4,0.889,0.821,0.864,0.31
+2026-12-15 11:00,v0.3-vector,21,k=4,0.857,0.770,0.857,0.34
+2026-12-15 11:04,v0.3-vector,27,k=4,0.889,0.821,0.864,0.28
+2026-12-15 11:17,v0.3-k2,27,k=2,0.815,0.796,0.790,0.30
 2026-12-15 11:30,v0.3-k2,27,k=2,0.815,0.796,0.790,0.30
-2026-12-16 09:08,v0.3-vector,32,k=2,0.812,0.781,0.792,0.43
-2026-12-16 11:24,v0.4-keyword,32,k=4 search=keyword,0.938,0.875,0.896,0.12
-2026-12-16 11:24,v0.4-hybrid,32,k=4 search=hybrid,0.969,0.893,0.932,0.43
-2026-12-16 16:09,v0.4-vector-rewrite,32,k=4 search=vector rewrite=rewrite,1.000,0.865,0.943,1.83
-2026-12-16 16:10,v0.4-hybrid-rewrite,32,k=4 search=hybrid rewrite=rewrite,1.000,0.948,0.964,1.69
+2026-12-16 08:24,v0.3-vector,32,k=4,0.875,0.802,0.854,0.53
+2026-12-16 11:29,v0.4-keyword,32,k=4 search=keyword,0.938,0.875,0.896,0.05
+2026-12-16 11:30,v0.4-hybrid,32,k=4 search=hybrid,0.969,0.893,0.932,0.41
+2026-12-16 11:31,v0.4-hybrid,32,k=4 search=hybrid,0.969,0.893,0.932,0.42
+2026-12-16 11:35,v0.4-vector,32,k=4 search=vector,0.875,0.802,0.854,0.42
+2026-12-16 16:08,v0.4-vector-rewrite,32,k=4 search=vector rewrite=rewrite,1.000,0.865,0.943,1.79
+2026-12-16 16:10,v0.4-hybrid-rewrite,32,k=4 search=hybrid rewrite=rewrite,1.000,0.948,0.953,1.80
+2026-12-16 16:12,v0.4-hybrid-multi,32,k=4 search=hybrid rewrite=multi,1.000,0.961,0.979,2.06
+2026-12-17 11:10,v0.4-hybrid-flash,32,k=4 search=hybrid rewrite=none reranker=flashrank,0.281,0.141,0.245,0.76
+2026-12-17 11:12,v0.4-hybrid-ce,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,1.000,0.964,0.964,1.51
+2026-12-17 11:14,v0.4-hybrid-rewrite-flash,32,k=4 search=hybrid rewrite=rewrite reranker=flashrank,0.219,0.099,0.161,2.23
+2026-12-17 11:16,v0.4-hybrid-rewrite-ce,32,k=4 search=hybrid rewrite=rewrite reranker=cross-encoder,1.000,0.969,0.964,3.03
+2026-12-17 11:42,v0.4-ce-fetch6,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,1.000,0.984,0.964,1.03
+2026-12-17 11:44,v0.4-ce-fetch12,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,1.000,0.964,0.964,2.07
+2026-12-17 11:45,v0.4-ce-fetch20,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,1.000,0.964,0.964,1.85
+2026-12-17 12:05,v0.4-hybrid-flash,32,k=4 search=hybrid rewrite=none reranker=flashrank,0.250,0.185,0.224,1.82
+2026-12-17 12:08,v0.4-hybrid-ce,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,1.000,0.964,0.964,5.24
+2026-12-17 12:09,v0.4-hybrid-rewrite-flash,32,k=4 search=hybrid rewrite=rewrite reranker=flashrank,0.344,0.164,0.307,3.14
+2026-12-17 12:13,v0.4-hybrid-rewrite-ce,32,k=4 search=hybrid rewrite=rewrite reranker=cross-encoder,1.000,0.964,0.964,7.16
+2026-12-17 12:21,ce-baai,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,1.000,0.964,0.964,5.99
+2026-12-17 12:25,ce-baai-k1,32,k=1 search=hybrid rewrite=none reranker=cross-encoder,0.938,0.938,0.880,5.57
+2026-12-17 12:33,ce-ko,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,0.969,0.896,0.943,6.54
+2026-12-17 12:36,ce-ko-k1,32,k=1 search=hybrid rewrite=none reranker=cross-encoder,0.844,0.844,0.807,5.64
+2026-12-17 12:40,ce-ko,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,0.969,0.896,0.943,5.29
+2026-12-17 12:43,ce-ko-k1,32,k=1 search=hybrid rewrite=none reranker=cross-encoder,0.844,0.844,0.807,4.99

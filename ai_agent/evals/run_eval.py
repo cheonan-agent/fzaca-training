@@ -16,13 +16,17 @@ DATASET = Path("evals/dataset.jsonl")
 RESULT_DIR = Path("evals/results")
 CONCURRENCY = 5  # 동시에 보낼 요청 수
 PRICE_PER_1M = {"input": 0.10, "output": 0.50}  # gpt-6-luna, 달러 (채점자 호출은 제외)
-TYPES = ["format", "classify", "fact", "grounded", "injection", "document"]  # STEP 03: refuse → fact
+TYPES = ["format", "classify", "fact", "grounded", "injection", "document"]
 
 
 def load_dataset(path: Path = DATASET) -> list[dict]:
     lines = path.read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line.strip()]
 
+def clean_context(text: str) -> str:
+    """※로 시작하는 줄(지시처럼 보이는 메모)을 지운다."""
+    lines = [line for line in text.splitlines() if not line.lstrip().startswith("※")]
+    return "\n".join(lines)
 
 def build_messages(question: str, context: str | None = None) -> list[dict[str, str]]:
     """근거(context)가 있으면 grounded.md로 규정을 넣어 프롬프트를 조립한다."""
@@ -32,8 +36,7 @@ def build_messages(question: str, context: str | None = None) -> list[dict[str, 
     return [{"role": "system", "content": system}, {"role": "user", "content": question}]
 
 
-async def evaluate_item(item: dict, limit: asyncio.Semaphore, all_rules: str | None = None,
-                        retriever=None) -> dict:
+async def evaluate_item(item: dict, limit: asyncio.Semaphore, all_rules: str | None = None, retriever=None) -> dict:
     """문항 하나를 질문 → 규칙 채점 → 채점자 채점 순서로 처리한다."""
     result = {"id": item["id"], "type": item["type"], "schema": False, "rule": False, "judge": False,
               "fails": [], "answer": None, "seconds": 0.0, "input_tokens": 0, "output_tokens": 0,
@@ -119,8 +122,8 @@ def summarize(results: list[dict]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=1, help="같은 평가를 몇 번 반복할지")
-    parser.add_argument("--label", default="v0.3", help="결과에 붙일 이름")
-    parser.add_argument("--with-rules", action="store_true", help="근거가 없는 문항에 규정 전체를 넣는다 (STEP 02 7장 실험)")
+    parser.add_argument("--label", default="v0.2", help="결과에 붙일 이름")
+    parser.add_argument("--with-rules", action="store_true", help="근거가 없는 문항에 규정 전체를 넣는다 (7장 실험)")
     parser.add_argument("--rag", action="store_true", help="근거가 없는 문항은 질문으로 조항을 검색해 넣는다 (STEP 03)")
     args = parser.parse_args()
 
@@ -153,8 +156,6 @@ def main() -> None:
     for r in runs[0]:
         if not r["judge"]:
             print(f"  {r['id']} [{r['type']}] {r['fails']}")
-            if r["retrieved"]:
-                print(f"      검색: {r['retrieved']} / 정답 조항: {r['gold']}")
 
     # 결과 저장 — 파일 이름에 실행 시각과 label을 넣는다
     RESULT_DIR.mkdir(parents=True, exist_ok=True)
@@ -163,6 +164,7 @@ def main() -> None:
     data = {"label": args.label, "model": MODEL_NAME, "summaries": summaries, "runs": runs}
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n결과 저장: {out}")
+
 
 
 if __name__ == "__main__":

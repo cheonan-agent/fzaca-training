@@ -1,7 +1,7 @@
 # app/rag/loader.py
 from pathlib import Path
 
-from docx import Document as DocxDocument  # LangChain의 Document와 이름이 겹쳐 바꿔 부른다
+from docx import Document as DocxFile  # LangChain의 Document와 이름이 겹쳐 바꿔 부른다
 from docx.table import Table
 from langchain_core.documents import Document
 from pypdf import PdfReader
@@ -25,22 +25,24 @@ def load_pdf(path: Path) -> list[Document]:
 
 
 def load_docx(path: Path) -> list[Document]:
-    """Word(.docx) → Document 1개 (Word 파일에는 고정된 쪽 구분이 없다)"""
+    """Word(.docx) → Document 1개 (Word 파일에는 고정된 쪽 정보가 없다)"""
     lines = []
-    for block in DocxDocument(path).iter_inner_content():  # 문단과 표를 문서에 나온 순서대로
+    for block in DocxFile(str(path)).iter_inner_content():  # 문단과 표를 문서에 나온 순서대로
         if isinstance(block, Table):
-            for row in block.rows:  # 표는 한 행을 한 줄로
-                lines.append(" | ".join(cell.text.strip() for cell in row.cells))
+            for row in block.rows:
+                # 가로로 병합된 칸은 같은 칸이 여러 번 나오므로 한 번만 남긴다
+                cells = {cell._tc: cell.text for cell in row.cells}
+                lines.append(" | ".join(cells.values()))
         else:
             lines.append(block.text)
     return [Document(page_content="\n".join(lines), metadata={"source": path.as_posix()})]
 
 
 def load_document(path: str | Path) -> list[Document]:
-    """파일 확장자에 맞는 방법으로 문서를 읽는다. (txt·md·pdf·hwp·docx)"""
+    """파일 확장자에 맞는 방법으로 문서를 읽는다. (txt·pdf·hwp·docx)"""
     path = Path(path)
     suffix = path.suffix.lower()
-    if suffix in (".txt", ".md"):   # 마크다운도 글자만 있는 파일이라 같은 방법으로 읽는다
+    if suffix in (".txt", ".md"):
         return load_txt(path)
     if suffix == ".pdf":
         return load_pdf(path)

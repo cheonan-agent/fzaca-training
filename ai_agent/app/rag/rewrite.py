@@ -26,6 +26,7 @@ async def rewrite_query(question: str) -> str:
         {"role": "user", "content": question},
     ]
     result = await chat_model.ainvoke(messages)
+    # return result.text.strip() or question  # 빈 답이 오면 원래 질문을 쓴다
     rewritten = result.text.strip() or question
     logger.info("질문 다시 쓰기: '%s' → '%s'", question, rewritten)
     return rewritten

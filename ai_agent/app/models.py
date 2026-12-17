@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 Role = Literal["system", "user", "assistant"]
-
+BANNED = ("비밀번호", "주민번호", "계좌")
 
 class Message(BaseModel):
     role: Role
@@ -26,8 +26,13 @@ class ChatRequest(BaseModel):
     session_id: str = Field(pattern=SESSION_ID_PATTERN, examples=["user01"])
     message: str = Field(min_length=1, max_length=2000, examples=["연차는 며칠이야?"])
 
+    @field_validator("message")
+    @classmethod
+    def block_sensitive(cls, value: str) -> str:
+        if any(word in value for word in BANNED):
+            raise ValueError("민감한 정보는 입력할 수 없다")
+        return value
 
-# app/models.py (변경 부분)
 class ChatResponse(BaseModel):
     session_id: str
     reply: str

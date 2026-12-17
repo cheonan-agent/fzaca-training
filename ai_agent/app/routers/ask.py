@@ -1,12 +1,11 @@
 # app/routers/ask.py
 import logging
-
+from app.config import TOP_K
 import openai
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.guards import check_answer, check_sources_exist, looks_like_injection
-from app.config import TOP_K
 from app.llm import LLMError
 from app.rag.chain import build_rag_chain, format_docs
 
@@ -16,10 +15,10 @@ router = APIRouter(prefix="/ask", tags=["ask"])
 #rag_chain = None  # 첫 질문 때 만든다 (서버를 켤 때 벡터 DB를 만드느라 멈추지 않게)
 rag_chains = {}  # k마다 체인을 하나씩 만들어 둔다
 
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000, examples=["연차는 며칠 전에 신청해야 해?"])
     k: int = Field(default=TOP_K, ge=1, le=10)  # 검색할 조항 수
-
 
 class Context(BaseModel):
     article: str
@@ -40,7 +39,7 @@ async def ask(req: AskRequest):
     global rag_chain
     if looks_like_injection(req.question):
         logger.warning("프롬프트 인젝션 의심 입력")
-    
+
     try:
         if req.k not in rag_chains:
             rag_chains[req.k] = build_rag_chain(k=req.k)

@@ -1,11 +1,13 @@
 # app/conversation.py
 from app.storage import load_conversation, save_conversation
 from pydantic import ValidationError
+
 from app.models import Message as MessageModel
 
 Message = dict[str, str]
 
-class ConversationError(Exception):
+# 사용자 정의 예외 클래스
+class ConversationError(Exception): # Exception 물려받음(상속)
     """대화 처리 중 발생하는 에러"""
 
 

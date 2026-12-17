@@ -1,7 +1,6 @@
 # step04/rewrite_demo.py — 5장: 질문을 규정 용어로 다시 써서 찾기 (LLM 호출 비용이 든다)
 import asyncio
 import logging
-
 from app.rag.chain import build_retriever
 from app.rag.rewrite import rewrite_query
 
@@ -14,7 +13,7 @@ cases = [  # (질문, 정답 조항) — STEP 03 8장에서 벡터 검색이 놓
     ("감기로 이틀 쉬면 연차에서 빠져?", "제29조"),
     ("야근한 시간만큼 휴가로 받을 수 있어?", "제34조"),
     ("자가용으로 출장 가면 기름값 얼마 줘?", "제45조"),
-    ("법카로 회식비 내도 돼?", "제46조"),
+    ("법카로 회식비 내도 돼?", "제46조")
 ]
 search = build_retriever(k=4, search="vector")
 

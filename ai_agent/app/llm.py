@@ -3,7 +3,6 @@ import logging
 
 import openai
 from langchain_openai import ChatOpenAI
-from openai import AsyncOpenAI
 from pydantic import ValidationError
 
 from app.config import MAX_OUTPUT_TOKENS, MODEL_NAME, REASONING_EFFORT
@@ -30,7 +29,7 @@ class LLMError(Exception):
 
 
 async def generate_answer(messages: list[dict[str, str]]) -> tuple[ChatAnswer, dict[str, int]]:
-    """대화를 보내고 ChatAnswer와 토큰 사용량을 돌려준다."""
+    """대화를 보내고 ChatAnswer와 토큰 사용량을 돌려준다. (STEP 02와 쓰는 법이 같다)"""
     try:
         result = await answer_model.ainvoke(messages)
     except openai.AuthenticationError as e:
@@ -39,7 +38,7 @@ async def generate_answer(messages: list[dict[str, str]]) -> tuple[ChatAnswer, d
     except (openai.RateLimitError, openai.APITimeoutError, openai.APIConnectionError) as e:
         logger.warning("LLM 일시 오류: %s", type(e).__name__)
         raise LLMError("잠시 후 다시 시도해야 한다") from e
-    except openai.APIError as e:  # 그 밖의 모든 API 오류 (1장과 같다)
+    except openai.APIError as e:
         logger.error("LLM 호출 실패: %s", type(e).__name__)
         raise LLMError("LLM 호출에 실패했다") from e
     except ValidationError as e:
