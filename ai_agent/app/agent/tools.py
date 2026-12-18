@@ -34,3 +34,21 @@ def add_business_days(start: str, days: int) -> str:
 def today() -> str:
     """오늘 날짜와 요일을 알려 준다. '오늘', '내일', '이번 주'처럼 기준 날짜가 필요한 질문에서 먼저 쓴다."""
     return _fmt(date.today())
+
+
+@tool
+def count_business_days(start: str, end: str) -> str:
+    """start부터 end까지(YYYY-MM-DD, 양 끝 포함) 영업일이 며칠인지 센다.
+    '이번 달 영업일이 며칠이야?'처럼 기간 안의 근무일 수를 물을 때 쓴다. 토·일·창립기념일(3월 15일)은 뺀다."""
+    try:
+        d, last = date.fromisoformat(start), date.fromisoformat(end)
+    except ValueError:
+        return "날짜 형식이 잘못됐다 — YYYY-MM-DD로 넣어야 한다"
+    if last < d:
+        return "end가 start보다 앞이다"
+    count = 0
+    while d <= last:
+        if d.weekday() < 5 and (d.month, d.day) != (3, 15):
+            count += 1
+        d += timedelta(days=1)
+    return f"{start} ~ {end} 영업일 {count}일 (공휴일은 빼지 않았다)"
