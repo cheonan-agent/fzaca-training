@@ -323,3 +323,26 @@
 2026-12-17 15:56:09,655 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
 2026-12-17 15:56:09,705 [INFO] app.llm - LLM 응답 완료 (입력 1461 / 출력 87 / 그중 추론 0 토큰)
 2026-12-17 15:56:09,709 [INFO] app.routers.ask - 검색 질문 '연차' → 검색된 조항 ['제26조', '제28조', '제24조', '제25조'] → 답변 근거 ['제24조', '제25조', '제26조']
+2026-12-18 10:21:53,955 [INFO] app.routers.chat - [user01] 질문 수신 (9자)
+2026-12-18 10:21:53,996 [INFO] app.routers.chat - [user01] 보낼 메시지 21/21개, 약 798토큰
+2026-12-18 10:21:56,144 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 10:21:56,282 [INFO] app.llm - LLM 응답 완료 (입력 1340 / 출력 82 / 그중 추론 0 토큰)
+2026-12-18 10:21:56,285 [INFO] app.routers.chat - [user01] 응답 완료 (누적 질문 11개, 분류 연차)
+2026-12-18 10:22:13,450 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 10:22:13,457 [INFO] app.rag.rewrite - 질문 다시 쓰기: '연차는 며칠 전에 신청해야 해?' → '연차는 며칠 전에 신청해야 해?'
+2026-12-18 10:22:14,677 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 10:22:14,683 [INFO] app.rag.rewrite - 질문 다시 쓰기: '연차는 며칠 전에 신청해야 해?' → '연차휴가는 사용 며칠 전에 신청해야 하는가?'
+2026-12-18 10:22:15,089 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 10:22:15,090 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 10:22:43,060 [INFO] sentence_transformers.base.model - No device provided, using cpu
+2026-12-18 10:22:43,352 [INFO] httpx2 - HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+2026-12-18 10:22:43,656 [INFO] httpx2 - HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-reranker-v2-m3 "HTTP/1.1 200 OK"
+2026-12-18 10:22:43,929 [INFO] httpx2 - HTTP Request: HEAD https://huggingface.co/BAAI/bge-reranker-v2-m3/resolve/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e/modules.json "HTTP/1.1 404 Not Found"
+2026-12-18 10:22:43,930 [WARNING] huggingface_hub.utils._http - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-18 10:22:43,931 [INFO] sentence_transformers.base.model - No modules.json found for BAAI/bge-reranker-v2-m3, initializing a new CrossEncoder model.
+2026-12-18 10:22:52,655 [INFO] httpx2 - HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-reranker-v2-m3/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-18 10:22:52,974 [INFO] httpx2 - HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-reranker-v2-m3/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-18 10:22:56,091 [INFO] httpx2 - HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-reranker-v2-m3 "HTTP/1.1 200 OK"
+2026-12-18 10:23:06,979 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 10:23:06,999 [INFO] app.llm - LLM 응답 완료 (입력 1337 / 출력 128 / 그중 추론 0 토큰)
+2026-12-18 10:23:07,004 [INFO] app.routers.ask - 검색 질문 '연차는 며칠 전에 신청해야 해?' → 검색된 조항 ['제26조', '제76조', '제28조', '제42조'] → 답변 근거 ['제26조']

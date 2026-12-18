@@ -32,3 +32,8 @@ CROSS_ENCODER_MODEL = os.getenv("CROSS_ENCODER_MODEL", "BAAI/bge-reranker-v2-m3"
 FLASHRANK_MODEL = os.getenv("FLASHRANK_MODEL", "ms-marco-MultiBERT-L-12")
 MODEL_DIR = os.getenv("MODEL_DIR", "models")  # 내려받은 리랭커 모델을 둘 폴더
 CHUNK_HEADER = os.getenv("CHUNK_HEADER", "none")  # none | chapter — 조항 앞에 장 이름 붙이기
+
+# STEP 05 — 에이전트 설정
+HR_DB_PATH = os.getenv("HR_DB_PATH", "data/hr.db")  # 직원 연차 기록 (읽기 전용으로 연다)
+AGENT_MAX_STEPS = int(os.getenv("AGENT_MAX_STEPS", "6"))  # 도구를 부르는 최대 횟수 (무한 반복 방지)
+MCP_ENABLED = os.getenv("MCP_ENABLED", "false") == "true"  # MCP 시간 서버를 도구로 붙일지
