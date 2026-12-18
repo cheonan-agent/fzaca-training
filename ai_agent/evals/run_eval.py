@@ -6,17 +6,18 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from app.config import MODEL_NAME, SYSTEM_PROMPT, TOP_K
+from app.config import MODEL_NAME, QUERY_REWRITE, RERANKER, SEARCH_MODE, SYSTEM_PROMPT, TOP_K
 from app.llm import LLMError, generate_answer
 from app.prompts import load_prompt
-from app.rag.chain import format_docs
+from app.rag.chain import build_retriever, format_docs
+from app.rag.rewrite import condense_question
 from evals.graders import grade_judge, grade_rule
 
 DATASET = Path("evals/dataset.jsonl")
 RESULT_DIR = Path("evals/results")
 CONCURRENCY = 5  # 동시에 보낼 요청 수
 PRICE_PER_1M = {"input": 0.10, "output": 0.50}  # gpt-6-luna, 달러 (채점자 호출은 제외)
-TYPES = ["format", "classify", "fact", "grounded", "injection", "document"]
+TYPES = ["format", "classify", "fact", "grounded", "injection", "document", "followup"]
 
 
 def load_dataset(path: Path = DATASET) -> list[dict]:
@@ -45,16 +46,20 @@ async def evaluate_item(item: dict, limit: asyncio.Semaphore, all_rules: str | N
         # 이 문항의 근거: 문항에 context가 있으면 그것, 없으면
         #   --rag일 때 → 질문으로 검색한 조항, --with-rules일 때 → 규정 전체
         # 답변 생성 · 규칙 검사 · 채점자가 모두 같은 근거를 본다
+        start = time.perf_counter()
         context = item.get("context")
+        question = item["question"]
+        if item.get("history"):  # ◀ 추가: 앞 대화에 기대는 질문은 독립 질문으로 바꾼다
+            question = await condense_question(item["history"], question)
+            result["query"] = question
         if context is None and retriever is not None:
             docs = await retriever.ainvoke(item["question"])
             context = format_docs(docs)
             result["retrieved"] = [d.metadata["article"] for d in docs]
         context = context or all_rules
         # 1단계: 형식 — ChatAnswer를 받으면 통과
-        start = time.perf_counter()
         try:
-            ans, usage = await generate_answer(build_messages(item["question"], context))
+            ans, usage = await generate_answer(build_messages(question, context))
         except LLMError as e:
             result["fails"] = [f"형식: {e}"]
             return result
@@ -77,7 +82,7 @@ async def evaluate_item(item: dict, limit: asyncio.Semaphore, all_rules: str | N
         # 3단계: LLM 채점자
         if "judge" in item["graders"]:
             try:
-                result["fails"] = await grade_judge(item, ans, context)
+                result["fails"] = await grade_judge({**item, "question": question}, ans, context)
             except LLMError as e:
                 result["fails"] = [f"채점자 호출 실패: {e}"]
         result["judge"] = not result["fails"]
@@ -125,6 +130,9 @@ def main() -> None:
     parser.add_argument("--label", default="v0.2", help="결과에 붙일 이름")
     parser.add_argument("--with-rules", action="store_true", help="근거가 없는 문항에 규정 전체를 넣는다 (7장 실험)")
     parser.add_argument("--rag", action="store_true", help="근거가 없는 문항은 질문으로 조항을 검색해 넣는다 (STEP 03)")
+    parser.add_argument("--search", default=SEARCH_MODE, choices=["vector", "keyword", "hybrid"])  # STEP 04
+    parser.add_argument("--rewrite", default=QUERY_REWRITE, choices=["none", "rewrite", "multi"])  # STEP 04
+    parser.add_argument("--reranker", default=RERANKER, choices=["none", "flashrank", "cross-encoder"])  # STEP 04
     args = parser.parse_args()
 
     items = load_dataset()
@@ -133,13 +141,12 @@ def main() -> None:
         all_rules = Path("data/regulations.txt").read_text(encoding="utf-8")
     retriever = None
     if args.rag:
-        from app.rag.chain import build_retriever  # 챗봇과 같은 검색기
-        retriever = build_retriever(TOP_K)
+        retriever = build_retriever(k=TOP_K, search=args.search, rewrite=args.rewrite, reranker=args.reranker)
     runs = asyncio.run(run_all(items, args.runs, all_rules, retriever))
     summaries = [summarize(r) for r in runs]
 
     # 표 출력 — :>5.0% 는 "오른쪽 정렬 5칸, 0.75를 75%로" 라는 뜻
-    mode = "RAG" if args.rag else ("규정 전체" if args.with_rules else "근거 없음")
+    mode = f"RAG({args.search}/{args.rewrite}/{args.reranker})" if args.rag else ("규정 전체" if args.with_rules else "근거 없음")
     print(f"\n[{args.label}] {MODEL_NAME} · {len(items)}문항 × {args.runs}회 · {mode}")
     print(f"{'회차':<4} {'형식':>5} {'규칙':>5} {'전체':>5}  " + " ".join(f"{t:>9}" for t in TYPES))
     for i, s in enumerate(summaries, 1):

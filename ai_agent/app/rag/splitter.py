@@ -39,3 +39,12 @@ def split_by_article(docs: list[Document]) -> list[Document]:
             )
         )
     return chunks
+
+
+def add_chapter_header(chunks: list[Document]) -> list[Document]:
+    """조항 앞에 장 이름을 머리말로 붙인다. 예: '[제4장 휴가와 휴직] 제29조 (병가) …' (STEP 04 3장 실험 → 8장 적용)"""
+    return [
+        Document(page_content=f"[{c.metadata['chapter']}] {c.page_content}" if c.metadata["chapter"] else c.page_content,
+                 metadata=c.metadata)
+        for c in chunks
+    ]

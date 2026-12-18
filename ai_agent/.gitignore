@@ -9,6 +9,7 @@ data/*.log
 data/conversations/
 evals/results/
 data/vectordb/
+data/vectordb_v04/
 data/practice_*/
 
 # 모델 폴더

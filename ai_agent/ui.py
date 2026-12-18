@@ -14,9 +14,10 @@ if "session_id" not in st.session_state:
     st.session_state.session_id = uuid.uuid4().hex[:8]
 session_id = st.session_state.session_id
 
-# ② 사이드바: 모드 선택, 세션 정보, 초기화
+# ② 사이드바: 모드 선택, 대화 이어 묻기, 세션 정보, 초기화
 with st.sidebar:
     mode = st.radio("모드", ["규정 검색 (/ask)", "자유 대화 (/chat)"])
+    follow_up = st.checkbox("앞 대화 이어서 묻기", value=True)  # STEP 04: 끄면 질문 하나씩 따로 검색한다
     st.caption(f"세션 ID: {session_id}")
     if st.button("대화 초기화"):
         requests.delete(f"{API_URL}/chat/{session_id}", timeout=10)
@@ -34,14 +35,30 @@ def show_badge(data: dict) -> None:
 
 
 def show_contexts(contexts: list[dict]) -> None:
-    """검색으로 찾은 조항을 접힌 상자에 보여 준다."""
+    """검색으로 찾은 조항을 접힌 상자에 보여 준다. 리랭커를 켰으면 점수도 보여 준다."""
     with st.expander(f"검색된 조항 {len(contexts)}개"):
         for c in contexts:
-            st.markdown(f"**{c['article']} ({c['title']})**")
+            score = f" · 리랭커 점수 {c['rerank_score']:.3f}" if c.get("rerank_score") is not None else ""
+            st.markdown(f"**{c['article']} ({c['title']})**{score}")
             st.caption(c["text"])
 
 
-# ③ 규정 검색 모드 — /ask는 대화를 기억하지 않으므로 화면 기록은 session_state에 둔다
+def show_search_query(question: str, data: dict) -> None:
+    """검색에 쓴 질문이 원래 질문과 다르면 보여 준다 (앞 대화를 보고 다시 쓴 질문)."""
+    if data["search_query"] != question:
+        st.caption(f"🔎 검색한 질문: {data['search_query']}")
+
+
+def ask_history() -> list[dict]:
+    """최근 질문 3개와 답을 /ask의 history 모양으로 만든다."""
+    turns = []
+    for item in st.session_state.ask_log[-3:]:
+        turns.append({"role": "user", "content": item["question"]})
+        turns.append({"role": "assistant", "content": item["data"]["answer"]})
+    return turns
+
+
+# ③ 규정 검색 모드 — /ask는 대화를 저장하지 않으므로 화면 기록은 session_state에 두고, 보낼 때 함께 보낸다
 if mode.startswith("규정 검색"):
     if "ask_log" not in st.session_state:
         st.session_state.ask_log = []
@@ -49,6 +66,7 @@ if mode.startswith("규정 검색"):
         with st.chat_message("user"):
             st.markdown(item["question"])
         with st.chat_message("assistant"):
+            show_search_query(item["question"], item["data"])
             st.markdown(item["data"]["answer"])
             show_badge(item["data"])
             show_contexts(item["data"]["contexts"])
@@ -57,14 +75,16 @@ if mode.startswith("규정 검색"):
         with st.chat_message("user"):
             st.markdown(question)
         with st.chat_message("assistant"):
+            payload = {"question": question, "history": ask_history() if follow_up else []}
             try:
                 with st.spinner("규정을 찾아 답변을 만드는 중..."):
-                    r = requests.post(f"{API_URL}/ask", json={"question": question}, timeout=120)
+                    r = requests.post(f"{API_URL}/ask", json=payload, timeout=120)
             except requests.ConnectionError:
                 st.error("서버에 연결할 수 없다. FastAPI 서버가 실행 중인지 확인한다.")
                 st.stop()
             if r.status_code == 200:
                 data = r.json()
+                show_search_query(question, data)
                 st.markdown(data["answer"])
                 show_badge(data)
                 show_contexts(data["contexts"])

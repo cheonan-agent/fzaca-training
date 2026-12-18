@@ -9,7 +9,7 @@ from app.llm import generate_answer
 from app.prompts import load_prompt
 from app.rag.store import get_vectorstore
 from app.rag.hybrid import build_hybrid_retriever, get_keyword_search, rrf
-from app.rag.rewrite import multi_queries, rewrite_query
+from app.rag.rewrite import condense_question, multi_queries, rewrite_query
 from app.rag.rerank import arerank
 
 def format_docs(docs: list[Document]) -> str:
@@ -20,7 +20,8 @@ def format_docs(docs: list[Document]) -> str:
 def build_messages(inputs: dict) -> list[dict[str, str]]:
     """grounded.md에 검색된 조항을 채워 메시지를 조립한다. (STEP 02 build_messages와 같은 모양)"""
     system = load_prompt("grounded", system=SYSTEM_PROMPT, regulations=format_docs(inputs["docs"]))
-    return [{"role": "system", "content": system}, {"role": "user", "content": inputs["question"]}]
+    question = inputs.get("standalone") or inputs["question"]
+    return [{"role": "system", "content": system}, {"role": "user", "content": question}]
 
 def clean_question(inputs: dict) -> dict:
     """질문 앞뒤 공백을 지우고, 빈 질문이면 멈춘다."""
@@ -57,6 +58,10 @@ def build_retriever(k: int = TOP_K, search: str = SEARCH_MODE, rewrite: str = QU
 
     return RunnableLambda(retrieve, name="retrieve")
 
+async def make_standalone(inputs: dict) -> str:
+    """앞 대화(history)가 있으면 혼자 읽어도 뜻이 통하는 질문으로 바꾼다. 없으면 그대로."""
+    return await condense_question(inputs.get("history") or [], inputs["question"])
+
 def build_rag_chain(k: int = TOP_K):
     """{"question"} → 조항 검색 → 메시지 조립 → 구조화 답변.
 
@@ -65,12 +70,12 @@ def build_rag_chain(k: int = TOP_K):
     # retriever = get_vectorstore().as_retriever(search_kwargs={"k": k})
     retriever = build_retriever(k)  # 바뀐 줄
     return (
-        RunnableLambda(clean_question)
-        | RunnablePassthrough.assign(docs=itemgetter("question") | retriever)
+        RunnablePassthrough.assign(standalone=RunnableLambda(make_standalone))
+        | RunnablePassthrough.assign(docs=itemgetter("standalone") | retriever)
         | RunnablePassthrough.assign(messages=RunnableLambda(build_messages))
         | RunnablePassthrough.assign(answer=itemgetter("messages") | RunnableLambda(generate_answer))
     )
 # return 부품
-# 부품1 : 입력받은 값(docs: 입력값에 question키의 value값을 꺼내서 retriever에 넣어주고 나온값)에 추가(assign)
+# 부품1 : 입력받은 값(docs: 입력값에 standalone키의 value값을 꺼내서 retriever에 넣어주고 나온값)에 추가(assign)
 # 부품2 : 입력받은 값(messages: 입력값에 docs키의 value값을 꺼내서 build_messages에 넣어주고 나온값)에 추가(assign)
 # 부품3 : 입력받은 값(answer: 입력값에 messages키의 value값을 꺼내서 generate_answer에 넣어주고 나온값)에 추가(assign)

@@ -29,3 +29,10 @@
 2026-12-17 12:36,ce-ko-k1,32,k=1 search=hybrid rewrite=none reranker=cross-encoder,0.844,0.844,0.807,5.64
 2026-12-17 12:40,ce-ko,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,0.969,0.896,0.943,5.29
 2026-12-17 12:43,ce-ko-k1,32,k=1 search=hybrid rewrite=none reranker=cross-encoder,0.844,0.844,0.807,4.99
+2026-12-17 16:26,v0.4-r-vector,32,k=4 search=vector rewrite=none reranker=none,0.875,0.802,0.854,0.28
+2026-12-17 16:26,v0.4-r-vector,32,k=4 search=vector rewrite=none reranker=none,0.875,0.802,0.854,0.30
+2026-12-17 16:26,v0.4-r-header,32,k=4 search=vector rewrite=none reranker=none,0.875,0.802,0.854,0.28
+2026-12-17 16:27,v0.4-r-hybrid,32,k=4 search=hybrid rewrite=none reranker=none,0.969,0.893,0.932,0.29
+2026-12-17 16:28,v0.4-r-hybrid-rewrite,32,k=4 search=hybrid rewrite=rewrite reranker=none,1.000,0.948,0.964,1.90
+2026-12-17 16:31,v0.4-r-hybrid-ce,32,k=4 search=hybrid rewrite=none reranker=cross-encoder,1.000,0.964,0.964,5.62
+2026-12-17 16:35,v0.4-r-hybrid-rewrite-ce,32,k=4 search=hybrid rewrite=rewrite reranker=cross-encoder,1.000,0.964,0.964,6.30

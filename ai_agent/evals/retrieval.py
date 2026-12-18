@@ -8,6 +8,8 @@ from pathlib import Path
 
 from app.config import RERANKER, QUERY_REWRITE, SEARCH_MODE, TOP_K
 from app.rag.chain import build_retriever
+from app.rag.rewrite import condense_question
+
 from evals.run_eval import load_dataset
 
 HISTORY = Path("evals/history.csv")  # 점수 기록판: 잴 때마다 한 줄씩 쌓인다
@@ -32,11 +34,14 @@ def score(retrieved: list[str], gold: list[str]) -> dict:
 async def run(items: list[dict], retriever) -> list[dict]:
     rows = []
     for item in items:
+        query = item["question"]
+        if item.get("history"):  # 앞 대화에 기대는 문항은 독립 질문로 바꿔서 찾는다 (스프린트)
+            query = await condense_question(item["history"], query)
         start = time.perf_counter()
-        docs = await retriever.ainvoke(item["question"])
+        docs = await retriever.ainvoke(query)
         retrieved = [d.metadata["article"] for d in docs]
         rows.append({
-            "id": item["id"], "type": item["type"], "question": item["question"],
+            "id": item["id"], "type": item["type"], "question": item["question"], "query": query,
             "gold": item["gold_articles"], "retrieved": retrieved,
             "seconds": time.perf_counter() - start, **score(retrieved, item["gold_articles"]),
         })

@@ -31,3 +31,4 @@ FETCH_K = int(os.getenv("FETCH_K", "12"))  # 리랭커에 넘길 후보 수
 CROSS_ENCODER_MODEL = os.getenv("CROSS_ENCODER_MODEL", "BAAI/bge-reranker-v2-m3")
 FLASHRANK_MODEL = os.getenv("FLASHRANK_MODEL", "ms-marco-MultiBERT-L-12")
 MODEL_DIR = os.getenv("MODEL_DIR", "models")  # 내려받은 리랭커 모델을 둘 폴더
+CHUNK_HEADER = os.getenv("CHUNK_HEADER", "none")  # none | chapter — 조항 앞에 장 이름 붙이기

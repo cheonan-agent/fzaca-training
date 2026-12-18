@@ -5,9 +5,9 @@ from pathlib import Path
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
 
-from app.config import EMBEDDING_MODEL, RULES_PATH, VECTORDB_DIR
+from app.config import CHUNK_HEADER, EMBEDDING_MODEL, RULES_PATH, VECTORDB_DIR
 from app.rag.loader import load_document
-from app.rag.splitter import split_by_article
+from app.rag.splitter import add_chapter_header, split_by_article
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +22,8 @@ def get_embeddings() -> OpenAIEmbeddings:
 def build_vectorstore(path: str = RULES_PATH) -> Chroma:
     """규정 문서를 읽고 → 조항으로 자르고 → 임베딩해서 Chroma에 저장한다."""
     chunks = split_by_article(load_document(path))
+    if CHUNK_HEADER == "chapter":  # STEP 04: 조항 앞에 장 이름을 붙여 저장한다 (3장)
+        chunks = add_chapter_header(chunks)
     store = Chroma.from_documents(
         chunks,
         get_embeddings(),
