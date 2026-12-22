@@ -28,6 +28,7 @@ dependencies = [
     { name = "langchain-chroma" },
     { name = "langchain-openai" },
     { name = "langchain-qdrant" },
+    { name = "langchain-tavily" },
     { name = "langchain-text-splitters" },
     { name = "olefile" },
     { name = "openai" },
@@ -60,6 +61,7 @@ requires-dist = [
     { name = "langchain-chroma", specifier = ">=1.2.0" },
     { name = "langchain-openai", specifier = ">=1.8.6" },
     { name = "langchain-qdrant", specifier = ">=1.2.0" },
+    { name = "langchain-tavily", specifier = ">=0.2.18" },
     { name = "langchain-text-splitters", specifier = ">=1.2.0" },
     { name = "olefile", specifier = ">=0.47" },
     { name = "openai", specifier = ">=3.61.0" },
@@ -2056,6 +2058,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/bc/bc/da40b778d2b2dacb4e4ef181eece4a8b557cef29cd79fb88a77eb6fd16e1/langchain_qdrant-1.2.0.tar.gz", hash = "sha256:073499ab82e68bb5019b02a3c458c3659af1e17b55bb9c480526d392947c807e", size = 174434, upload-time = "2026-11-23T17:04:26.551Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/03/20/ec9fa395a9f2458e0b5bf2a543317c1559b7951833f52382212748ecfeaa/langchain_qdrant-1.2.0-py3-none-any.whl", hash = "sha256:1562184335457d750f7b7a7e23f75afb8271753ca1c30515c9256e73dad35a49", size = 24844, upload-time = "2026-11-23T17:04:25.734Z" },
+]
+
+[[package]]
+name = "langchain-tavily"
+version = "0.2.18"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "langchain" },
+    { name = "langchain-core" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d6/6c/b309ef3062b189a82463dc93553804566e71aa393f9ba8954750793c1a6f/langchain_tavily-0.2.18.tar.gz", hash = "sha256:cd7859ae1a6ce79236580ef67072ff5fc43c7ded94e7eac38ff04209ca85a320", size = 25378, upload-time = "2026-04-16T15:23:24.526Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/9c/0c043e4434b1823f0ac194f66036cbb0569275a99dcb890e0891ecd34fb2/langchain_tavily-0.2.18-py3-none-any.whl", hash = "sha256:dccf3ad1c50e2cb2a89bec11727555805c9df8abd42c1f3ad42ccad86e28aa44", size = 30814, upload-time = "2026-04-16T15:23:23.424Z" },
 ]
 
 [[package]]

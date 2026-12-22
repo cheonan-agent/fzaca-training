@@ -15,6 +15,7 @@ dependencies = [
     "langchain-chroma>=1.2.0",
     "langchain-openai>=1.8.6",
     "langchain-qdrant>=1.2.0",
+    "langchain-tavily>=0.2.18",
     "langchain-text-splitters>=1.2.0",
     "olefile>=0.47",
     "openai>=3.61.0",

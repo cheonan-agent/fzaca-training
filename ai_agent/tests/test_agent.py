@@ -1,12 +1,14 @@
 # tests/test_agent.py — 에이전트 루프와 도구를 LLM 없이 확인한다 (LLM을 부르지 않는다)
 import asyncio
+import sqlite3
 
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
 from app.agent.simple_agent import SimpleAgent
-from app.agent.tools import add_business_days
+from app.agent import tools as agent_tools
+from app.agent.tools import add_business_days, make_hr_tools  # make_hr_tools를 더한다
 
 
 class ScriptedModel(GenericFakeChatModel):
@@ -64,3 +66,23 @@ def test_agent_survives_tool_exception():
     result = asyncio.run(SimpleAgent(model, [broken], "테스트").run("?"))
     assert result.steps[0].result == "오류: RuntimeError: DB 연결 실패"
     assert result.stopped == "done"
+
+
+# tests/test_agent.py — 파일 끝에 추가
+def test_my_leave_reads_only_own_record(tmp_path, monkeypatch):
+    db = tmp_path / "hr.db"
+    with sqlite3.connect(db) as conn:
+        conn.executescript("""
+            CREATE TABLE employees (employee_id TEXT, name TEXT, dept TEXT, join_date TEXT);
+            CREATE TABLE leave_grant (employee_id TEXT, year INTEGER, days REAL);
+            CREATE TABLE leave_usage (employee_id TEXT, use_date TEXT, kind TEXT, days REAL);
+            INSERT INTO employees VALUES ('E1', '가', '개발', '2020-01-01'), ('E2', '나', '영업', '2021-01-01');
+        """)
+        year = __import__("datetime").date.today().year
+        conn.execute("INSERT INTO leave_grant VALUES ('E1', ?, 15)", (year,))
+        conn.execute("INSERT INTO leave_usage VALUES ('E1', ?, '연차', 2)", (f"{year}-03-02",))
+    monkeypatch.setattr(agent_tools, "HR_DB_PATH", str(db))
+    text = make_hr_tools("E1")[0].invoke({})
+    assert "부여 15일" in text and "남은 일수 13일" in text
+    assert "직원 기록을 찾지 못했다" in make_hr_tools("E9")[0].invoke({})
+    assert list(make_hr_tools("E1")[0].tool_call_schema.model_fields) == []  # LLM은 직원 번호를 넣을 수 없다

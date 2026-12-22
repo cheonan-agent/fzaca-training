@@ -1,14 +1,45 @@
 # app/agent/tools.py — 에이전트가 쓰는 도구 (STEP 05)
+import os
 from datetime import date, timedelta
 
 from langchain_core.tools import BaseTool, tool
+from pydantic import BaseModel, Field
 
+from app.llm import chat_model
 from app.rag.chain import build_retriever, format_docs
 from app.config import HR_DB_PATH
 
 import sqlite3
 from contextlib import closing
 
+
+# 도전 — app/agent/tools.py에 추가 
+from pydantic import BaseModel, Field
+from app.llm import chat_model
+
+class Todo(BaseModel):
+    item: str = Field(description="해야 할 일")
+    deadline: str = Field(description="기한. 없으면 '없음'")
+    article: str = Field(description="근거 조항 번호. 예: 제43조")
+
+
+class Checklist(BaseModel):
+    todos: list[Todo]
+
+
+checklist_model = chat_model.with_structured_output(Checklist)
+
+
+@tool
+async def rule_checklist(topic: str) -> str:
+    """주제(예: '출장 다녀와서 할 일')에 관한 규정을 찾아 '해야 할 일' 목록(항목 · 기한 · 근거 조항)을 만든다.
+    절차를 한눈에 정리해 달라는 질문에 쓴다."""
+    rules = await search_rules.ainvoke({"query": topic})
+    result = await checklist_model.ainvoke([
+        {"role": "system", "content": f"아래 규정만 근거로 해야 할 일을 뽑는다. 규정에 없는 일은 넣지 않는다.\n{rules}"},
+        {"role": "user", "content": topic},
+    ])
+    return "\n".join(f"- {t.item} (기한: {t.deadline}, {t.article})" for t in result.todos) or "해당하는 규정이 없다"
 
 
 WEEKDAYS = "월화수목금토일"
@@ -110,4 +141,36 @@ def make_hr_tools(employee_id: str) -> list[BaseTool]:
             f"사용 {used:g}일, 남은 일수 {granted_days - used:g}일. 최근 사용: {recent}"
         )
 
-    return [my_leave]
+    # 확장 — app/agent/tools.py의 make_hr_tools() 안, my_leave 아래
+    @tool
+    def draft_leave_request(start: str, days: float, reason: str) -> str:
+        """연차 신청서의 초안 글만 만든다. 실제로 신청하거나 저장하지 않는다.
+        직원이 '연차 신청서 써 줘'처럼 초안을 부탁할 때 쓴다. start는 YYYY-MM-DD, days는 0.5 단위다."""
+        if days <= 0 or days * 2 != int(days * 2):
+            return "days는 0.5 단위의 양수여야 한다"
+        return (
+            f"[연차 신청서 초안] 신청자 {employee_id} · 시작일 {start} · {days:g}일 · 사유: {reason}\n"
+            "이 초안은 저장되지 않았다. 사용 예정일 3일 전까지 전자결재에서 직접 올려야 한다(제26조)."
+        )
+
+    return [my_leave, draft_leave_request]
+
+
+# app/agent/tools.py — 파일 끝에 추가
+# ── 5장: 웹 검색 (키가 있을 때만) ─────────────────────────────
+def make_web_search() -> list[BaseTool]:
+    """TAVILY_API_KEY가 있으면 웹 검색 도구를 돌려준다. 없으면 빈 리스트(도구 없이 돈다)."""
+    if not os.getenv("TAVILY_API_KEY"):
+        return []
+    from langchain_tavily import TavilySearch  # 키가 있을 때만 불러온다
+
+    return [
+        TavilySearch(
+            max_results=3,
+            name="web_search",
+            description=(
+                "인터넷에서 최신 공개 정보를 찾는다. 법정 공휴일·법령·일반 상식처럼 사내 규정에 없는 정보에만 쓴다. "
+                "회사 제도 질문에는 쓰지 않는다(search_rules를 쓴다)."
+            ),
+        )
+    ]
