@@ -6,4 +6,6 @@ venv
 __pycache__
 
 # API Key
+# Environment variables
 .env
+.env.*

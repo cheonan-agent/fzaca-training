@@ -13,6 +13,7 @@ dependencies = [
     "kiwipiepy>=0.26.0",
     "langchain>=1.5.2",
     "langchain-chroma>=1.2.0",
+    "langchain-mcp-adapters>=0.3.2",
     "langchain-openai>=1.8.6",
     "langchain-qdrant>=1.2.0",
     "langchain-tavily>=0.2.18",
