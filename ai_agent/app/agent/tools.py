@@ -118,7 +118,10 @@ def make_hr_tools(employee_id: str) -> list[BaseTool]:
     @tool
     def my_leave() -> str:
         """질문한 직원 본인의 올해 연차 현황(부여·사용·남은 일수)과 최근 사용 내역을 조회한다.
-        '내 연차 며칠 남았어?'처럼 본인 기록을 묻는 질문에 쓴다. 제도 설명(신청 기한 등)은 search_rules로 찾는다."""
+        입사일과 부서도 함께 돌려준다.
+        '내 연차 며칠 남았어?'처럼 본인 기록을 묻는 질문에 쓴다. 
+        근속 연수에 따라 정해지는 제도(리프레시 휴가 등)의 대상인지 물을 때도 먼저 쓴다.
+        제도 설명(신청 기한 등)은 search_rules로 찾는다."""
         with closing(sqlite3.connect(f"file:{HR_DB_PATH}?mode=ro", uri=True)) as conn:  # mode=ro: 읽기 전용
             person = conn.execute(
                 "SELECT name, dept, join_date FROM employees WHERE employee_id = ?", (employee_id,)

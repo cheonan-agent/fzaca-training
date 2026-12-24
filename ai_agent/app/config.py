@@ -37,3 +37,9 @@ CHUNK_HEADER = os.getenv("CHUNK_HEADER", "none")  # none | chapter — 조항 �
 HR_DB_PATH = os.getenv("HR_DB_PATH", "data/hr.db")  # 직원 연차 기록 (읽기 전용으로 연다)
 AGENT_MAX_STEPS = int(os.getenv("AGENT_MAX_STEPS", "6"))  # 도구를 부르는 최대 횟수 (무한 반복 방지)
 MCP_ENABLED = os.getenv("MCP_ENABLED", "false") == "true"  # MCP 시간 서버를 도구로 붙일지
+
+# STEP 06 — 그래프 · 기억 · 승인 설정
+RAG_CHECK = os.getenv("RAG_CHECK", "false") == "true"  # search_rules가 찾은 조항을 채점하고, 쓸모없으면 다시 찾을지 (2장)
+RAG_MAX_RETRIES = int(os.getenv("RAG_MAX_RETRIES", "1"))  # 다시 찾는 최대 횟수 (2장)
+MEMORY_KEEP_TURNS = int(os.getenv("MEMORY_KEEP_TURNS", "3"))  # 요약하지 않고 그대로 두는 최근 대화 수 (3장)
+CHECKPOINT_DB = os.getenv("CHECKPOINT_DB", "data/checkpoints.db")  # 대화 기억 · 승인 대기 상태를 저장할 파일 (7장)
