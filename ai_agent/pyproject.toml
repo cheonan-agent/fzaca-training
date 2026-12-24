@@ -10,7 +10,7 @@ dependencies = [
     "grandalf>=0.8",
     "httpx>=0.28.1",
     "jupyter>=1.1.1",
-    "kiwipiepy>=0.26.0",
+    "kiwipiepy==0.24.1",
     "langchain>=1.5.2",
     "langchain-chroma>=1.2.0",
     "langchain-mcp-adapters>=0.3.2",

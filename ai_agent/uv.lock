@@ -60,7 +60,7 @@ requires-dist = [
     { name = "grandalf", specifier = ">=0.8" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "jupyter", specifier = ">=1.1.1" },
-    { name = "kiwipiepy", specifier = ">=0.26.0" },
+    { name = "kiwipiepy", specifier = "==0.24.1" },
     { name = "langchain", specifier = ">=1.5.2" },
     { name = "langchain-chroma", specifier = ">=1.2.0" },
     { name = "langchain-mcp-adapters", specifier = ">=0.3.2" },
@@ -1997,32 +1997,32 @@ wheels = [
 
 [[package]]
 name = "kiwipiepy"
-version = "0.26.0"
+version = "0.24.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "kiwipiepy-model" },
     { name = "numpy" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4b/7a/5d4096dd5a9bb25a5e33a80828e5315331caab4024e39fe0409f75d50479/kiwipiepy-0.26.0.tar.gz", hash = "sha256:aaf041ce151173b3414bc6669f0561a5e42006e3e07c2f4247049fe7bfc372dc", size = 2621505, upload-time = "2026-12-14T17:26:43.174Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c1/9f/662623d6b43985bbd11c4a2e3977c1083f0a9a200e517780756a26346916/kiwipiepy-0.24.1.tar.gz", hash = "sha256:b5b14d3269419d3caaa60a0259991cb1f544b26a9bd2306c619fb0ea2acad7dc", size = 2568329, upload-time = "2026-10-20T16:08:58.506Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9f/50/bf94f8d3a70a00f8f92b389123b93f16dd140f8eaedf365d4eec52daf646/kiwipiepy-0.26.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:b733d343f4b05046727721cb30ff405edf2f8511e5604e3fa60172b0f9a90354", size = 15732684, upload-time = "2026-12-14T17:49:34.572Z" },
-    { url = "https://files.pythonhosted.org/packages/2c/e4/db228cdfa1f4da7193c327927e1cf28dc703bbbaef880b2aec5e571eae54/kiwipiepy-0.26.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:1960f00dd35dfcc5811ca2da5f5e0a6e4f34728607c0bdad45922fce35df7e19", size = 6247614, upload-time = "2026-12-14T17:41:29.585Z" },
-    { url = "https://files.pythonhosted.org/packages/30/7e/4da7a2547fb851332e519acd86d92263b94c4d8201d5b9ea3078e2bfdf35/kiwipiepy-0.26.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:4c3695cce85012adf41f71ca6d622e03fbc421387cd8eb0731cfa6df9904acf7", size = 5406778, upload-time = "2026-12-14T17:51:56.849Z" },
-    { url = "https://files.pythonhosted.org/packages/1c/d2/78202bfdcdd4b27895ad0a4717688030be55faf2074cac14ef9950d5593a/kiwipiepy-0.26.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:18b0176e299a5a0ca90d575596edab2835cdb3e62d8ffb1d5e5ceff3698f879e", size = 11957060, upload-time = "2026-12-14T18:12:52.194Z" },
-    { url = "https://files.pythonhosted.org/packages/ee/af/6409ac023825da422c78c20a8363b9a4ba3d2540e68a87551462eab0cacb/kiwipiepy-0.26.0-cp314-cp314t-win_amd64.whl", hash = "sha256:ca1d929544745f609f18a5f1a8e8556df394d8e62ba783436ca7b22aaf04669b", size = 4225053, upload-time = "2026-12-14T17:54:59Z" },
-    { url = "https://files.pythonhosted.org/packages/c8/0c/4973fd94e50019aa52ba3d9a35ed33f235dd2ec1e0df886b799a70ccd0da/kiwipiepy-0.26.0-cp39-abi3-macosx_10_14_x86_64.whl", hash = "sha256:c34d30761784b8099143e86a2b804eb3b19d74eff3b9788594da0b0fe54dece6", size = 15719151, upload-time = "2026-12-14T17:58:30.554Z" },
-    { url = "https://files.pythonhosted.org/packages/85/91/4a13b328d26590d55c74d3fd13544be97f2e7eced077c0b8575c5ed0de8e/kiwipiepy-0.26.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:0cfd606d5a27640bf232c2c3e55497974902c6539039b0c4e52274c48b1064c2", size = 6236156, upload-time = "2026-12-14T17:32:10.967Z" },
-    { url = "https://files.pythonhosted.org/packages/ee/66/0af2f0282cc3a791bf38c947c15a0ca1be853e355e32785d38ff8d4e9fef/kiwipiepy-0.26.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:cc70a9a9db2ace677fbcc8f3946091b3a38dc4a0a169d2058a0d4d1f8d558b01", size = 5404994, upload-time = "2026-12-14T17:51:58.134Z" },
-    { url = "https://files.pythonhosted.org/packages/74/a7/c112c432e25d18abd023bcaaa714f6a79555d8b0a00cf7291212eac49027/kiwipiepy-0.26.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:804aa5ccedc511a6ff636d16111e66787b34439e42f76ed465ddd34e4782dd0e", size = 11957426, upload-time = "2026-12-14T18:12:55.009Z" },
-    { url = "https://files.pythonhosted.org/packages/62/f3/d0199769bc8af5023cea2e510b41da47bf4dc212e5f4cea458dc60bc391f/kiwipiepy-0.26.0-cp39-abi3-win_amd64.whl", hash = "sha256:fbb1610b7757577e329cfc49af90607fd1ec43d888cbee2bc7fc031b1f0eade7", size = 3949802, upload-time = "2026-12-14T17:52:26.17Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/98/cacd876564b48c159b697d05ffa11a2c7d56e14e279ab58b3a01830495e5/kiwipiepy-0.24.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:0c41ff6a693d2f4db677d4c42aa60ffaeaa2fe89b8a9cf9e47a3566f93d5524a", size = 15212014, upload-time = "2026-10-20T16:32:38.67Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/5a/8da6940c338f95982ee0b0c49d71f57e45c49ed93d8e95f7b8f4bd622d4e/kiwipiepy-0.24.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:2a63ebc44e867d90589c4c23b5672c479f641d68f0680cde445854fb40460b79", size = 5899832, upload-time = "2026-10-20T16:14:50.78Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/91/4db23b4846210eb2d71971bf260e7aed9984aeff1ded8d2e3d076be7b19a/kiwipiepy-0.24.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0e60c6eea5fa31621f7c10c980be7383e96486795da2253d7856e27599f9cf38", size = 5235847, upload-time = "2026-10-20T16:31:57.14Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/be/05f8c082904f0cf632d62853471540e24f5303769e6d516ed26cf5b6e94c/kiwipiepy-0.24.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c018ed2dcb0ba230b3ef35cba3991e16f8d36a863eb3c4d92a37db89291fedc2", size = 11678624, upload-time = "2026-10-20T16:53:26.024Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/f2/02c3952ec03d7ae6f9883549d1d9f1a0c7ff67c582995228b45bd72dbb66/kiwipiepy-0.24.1-cp314-cp314t-win_amd64.whl", hash = "sha256:4baaf038b8030f57faf5f9dac672572e5d5fc3d241da9e768c7661f5d1e0d096", size = 3823083, upload-time = "2026-10-20T16:29:46.512Z" },
+    { url = "https://files.pythonhosted.org/packages/24/33/fb06c3011d27d91ca62bfcfa10d6023c53938cbd319cffa45551977649c0/kiwipiepy-0.24.1-cp39-abi3-macosx_10_14_x86_64.whl", hash = "sha256:360844cdbcf089ec5086044597c67f3250cb09872963651f13a93cea22200b75", size = 15200604, upload-time = "2026-10-20T16:31:06.324Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/12/ff0a659ef08977f86a73a156fafa3b7d251675d01ea3ef22869dd7e79e9c/kiwipiepy-0.24.1-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:be0544b23b8ea1be28a29358e4349289872b19e8ca25f57638c42f40d7441dbe", size = 5887287, upload-time = "2026-10-20T16:15:24.444Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/ed/06573eba1a21c1c17ee76e9c4e6bab121ae389fdd9177d7176296e744c85/kiwipiepy-0.24.1-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:c619e0fe324d0bfe3cf1a87938fd5b82f4c10ec72a2beaee87cc53a98346b947", size = 5232429, upload-time = "2026-10-20T16:31:58.478Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/76/e83bd30d87ae92e3d45646e50228e733af86588db1f94c9f1cd9f219deda/kiwipiepy-0.24.1-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b3574fa8092078fba4cbdd050217e63d131c191cac5b60b639a6b3e73719c149", size = 11675082, upload-time = "2026-10-20T16:53:27.882Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/75/131a0981e410e55e6f65d6b34e15a2e20f670055b48867910c1f2255f420/kiwipiepy-0.24.1-cp39-abi3-win_amd64.whl", hash = "sha256:c74bbe35d893a28019b1fbaad59b0f481337f3d7e05d577d4f4f891dcd19f138", size = 3720553, upload-time = "2026-10-20T16:35:36.406Z" },
 ]
 
 [[package]]
 name = "kiwipiepy-model"
-version = "0.26.0"
+version = "0.24.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b2/a3/4c00792cd2317f844663783ed56c47da7aff7baf7c57fe8c2e93af77b187/kiwipiepy_model-0.26.0.tar.gz", hash = "sha256:79d1782ae762dba69e2379b311a705b2babfdb791a766d879800b2e5b534e9d4", size = 98317614, upload-time = "2026-12-14T18:13:15.793Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b8/b8/38c99548461844e0be45073cc84c58678024ccb8b5930cabfbaf2bbbe081/kiwipiepy_model-0.24.0.tar.gz", hash = "sha256:55c99505984e4fd99a08ff2aed8abe95be6911d61a132102eef40f63418e1d21", size = 87880791, upload-time = "2026-09-25T17:03:00.04Z" }
 
 [[package]]
 name = "kubernetes"
