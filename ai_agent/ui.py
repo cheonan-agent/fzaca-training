@@ -16,12 +16,14 @@ session_id = st.session_state.session_id
 
 # ② 사이드바: 모드 선택, 대화 이어 묻기, 세션 정보, 초기화
 with st.sidebar:
-    mode = st.radio("모드", ["규정 검색 (/ask)", "자유 대화 (/chat)"])
+    mode = st.radio("모드", ["업무 도우미 (/agent)", "규정 검색 (/ask)", "자유 대화 (/chat)"])
+    employee_id = st.selectbox("직원", ["E001", "E002", "E003"])
     follow_up = st.checkbox("앞 대화 이어서 묻기", value=True)  # STEP 04: 끄면 질문 하나씩 따로 검색한다
     st.caption(f"세션 ID: {session_id}")
     if st.button("대화 초기화"):
         requests.delete(f"{API_URL}/chat/{session_id}", timeout=10)
         st.session_state.ask_log = []
+        st.session_state.agent_log = []  # STEP 05
         st.rerun()
 
 
@@ -56,6 +58,60 @@ def ask_history() -> list[dict]:
         turns.append({"role": "user", "content": item["question"]})
         turns.append({"role": "assistant", "content": item["data"]["answer"]})
     return turns
+
+
+# ui.py — 바뀐 부분 ② 도우미 함수 추가 (ask_history 아래)
+def show_steps(steps: list[dict]) -> None:
+    """에이전트가 쓴 도구를 순서대로 보여 준다."""
+    if not steps:
+        st.caption("🧰 도구를 쓰지 않고 답했다")
+        return
+    with st.expander(f"🧰 도구 {len(steps)}번 사용: " + " → ".join(s["tool"] for s in steps)):
+        for i, s in enumerate(steps, 1):
+            st.markdown(f"**{i}. {s['tool']}** `{s['args']}`")
+            st.caption(s["result"])
+
+
+# ui.py — 바뀐 부분 ③ 업무 도우미 모드 ("③ 규정 검색 모드" 앞에 추가)
+# ③-1 업무 도우미 모드 (STEP 05) — 규정 검색 모드와 같은 방식으로 화면에 기록하고 앞 대화를 보낸다
+if mode.startswith("업무 도우미"):
+    if "agent_log" not in st.session_state:
+        st.session_state.agent_log = []
+    if st.session_state.get("agent_employee") != employee_id:  # 직원을 바꾸면 앞 직원의 대화를 비운다
+        st.session_state.agent_log = []
+        st.session_state.agent_employee = employee_id
+    for item in st.session_state.agent_log:
+        with st.chat_message("user"):
+            st.markdown(item["question"])
+        with st.chat_message("assistant"):
+            st.markdown(item["data"]["answer"])
+            show_badge(item["data"])
+            show_steps(item["data"]["steps"])
+
+    if question := st.chat_input("무엇을 도와드릴까요?"):
+        with st.chat_message("user"):
+            st.markdown(question)
+        with st.chat_message("assistant"):
+            history = []
+            for item in st.session_state.agent_log[-3:]:
+                history += [{"role": "user", "content": item["question"]},
+                            {"role": "assistant", "content": item["data"]["answer"]}]
+            payload = {"question": question, "history": history if follow_up else [], "employee_id": employee_id}
+            try:
+                with st.spinner("도구를 골라 처리하는 중..."):
+                    r = requests.post(f"{API_URL}/agent", json=payload, timeout=180)
+            except requests.ConnectionError:
+                st.error("서버에 연결할 수 없다. FastAPI 서버가 실행 중인지 확인한다.")
+                st.stop()
+            if r.status_code == 200:
+                data = r.json()
+                st.markdown(data["answer"])
+                show_badge(data)
+                show_steps(data["steps"])
+                st.session_state.agent_log.append({"question": question, "data": data})
+            else:
+                st.error(f"오류({r.status_code}): {r.json().get('detail')}")
+    st.stop()
 
 
 # ③ 규정 검색 모드 — /ask는 대화를 저장하지 않으므로 화면 기록은 session_state에 두고, 보낼 때 함께 보낸다

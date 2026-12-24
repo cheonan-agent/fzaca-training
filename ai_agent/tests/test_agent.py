@@ -3,9 +3,10 @@ import asyncio
 import sqlite3
 
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.tools import tool
 
+from app.agent.service import extract_steps
 from app.agent.simple_agent import SimpleAgent
 from app.agent import tools as agent_tools
 from app.agent.tools import add_business_days, make_hr_tools  # make_hr_tools를 더한다
@@ -86,3 +87,57 @@ def test_my_leave_reads_only_own_record(tmp_path, monkeypatch):
     assert "부여 15일" in text and "남은 일수 13일" in text
     assert "직원 기록을 찾지 못했다" in make_hr_tools("E9")[0].invoke({})
     assert list(make_hr_tools("E1")[0].tool_call_schema.model_fields) == []  # LLM은 직원 번호를 넣을 수 없다
+
+
+# tests/test_agent.py — 파일 끝에 추가
+def test_extract_steps_pairs_calls_with_results():
+    messages = [
+        call("search_rules", {"query": "경조 휴가"}, "c1"),
+        ToolMessage("제27조 (경조 휴가) …", tool_call_id="c1"),
+        call("ChatAnswer", ANSWER, "c2"),
+        ToolMessage("Returning structured response", tool_call_id="c2"),
+    ]
+    assert extract_steps(messages) == [{"tool": "search_rules", "args": {"query": "경조 휴가"}, "result": "제27조 (경조 휴가) …"}]
+
+
+def test_create_agent_runs_same_script():
+    from langchain.agents import create_agent
+
+    from app.schemas import ChatAnswer
+
+    model = ScriptedModel(messages=iter([call("add_business_days", {"start": "2026-12-04", "days": 5}, "c1"),
+                                         call("ChatAnswer", ANSWER, "c2")]))
+    agent = create_agent(model, [add_business_days], system_prompt="테스트", response_format=ChatAnswer)
+    state = asyncio.run(agent.ainvoke({"messages": [{"role": "user", "content": "5영업일 뒤는?"}]}))
+    assert state["structured_response"].answer == "12월 11일까지입니다."
+    assert [s["tool"] for s in extract_steps(state["messages"])] == ["add_business_days"]
+
+
+def test_agent_endpoint_returns_steps(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.routers import agent as agent_router
+    from app.schemas import ChatAnswer
+
+    async def fake_run_agent(question, history, employee_id):
+        return {"answer": ChatAnswer(**ANSWER), "steps": [{"tool": "my_leave", "args": {}, "result": f"{employee_id} 기록"}]}
+
+    monkeypatch.setattr(agent_router, "run_agent", fake_run_agent)
+    app = FastAPI()
+    app.include_router(agent_router.router)
+    client = TestClient(app)
+    r = client.post("/agent", json={"question": "내 연차?", "employee_id": "E002"})
+    assert r.status_code == 200 and r.json()["steps"][0]["result"] == "E002 기록"
+    assert client.post("/agent", json={"question": "내 연차?", "employee_id": "관리자"}).status_code == 422
+
+
+def test_grade_tools():
+    from evals.agent_eval import grade_tools, load_cases
+
+    case = {"expected_tools": ["search_rules", "today|get_current_time"], "min_calls": {"search_rules": 2}}
+    assert grade_tools(case, ["search_rules", "get_current_time", "search_rules"]) == []
+    assert grade_tools(case, ["search_rules"]) == ["'today|get_current_time' 안 씀", "'search_rules'를 1번 씀 (최소 2번)"]
+    assert grade_tools({"expected_tools": []}, ["search_rules"])  # 도구를 쓰면 안 되는 문항
+    assert grade_tools({}, ["아무거나"]) == []  # expected_tools가 없으면 채점하지 않는다
+    assert len(load_cases()) == 12

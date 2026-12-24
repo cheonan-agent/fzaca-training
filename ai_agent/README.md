@@ -107,3 +107,68 @@ uv run pytest tests/test_rag.py tests/test_graders.py         # API 키 없이 �
 - 엉뚱한 조항을 가져오면 틀린다 — 얼마나 자주인지 아직 모른다 (예: 실패 문항 번호와 검색 결과)
 - /ask는 대화를 기억하지 않는다. "그럼 반차는?"처럼 앞 대화에 기대는 질문은 제대로 검색하지 못한다
 - 규정 밖 요청을 정중히 거절한 답을 채점자가 실패로 볼 수 있다(c05, i01)
+
+# 사내 규정 도우미 v0.5
+
+사내 규정 문서를 검색해 근거 조항과 함께 답하는 LLM 챗봇. 화면(Streamlit)과 서버(FastAPI)가 분리되어 있다.
+v0.5부터 업무 도우미(/agent)가 규정 검색 · 내 연차 조회 · 날짜 계산 · 웹 검색 도구 중 필요한 것을 골라 쓴다.
+
+## 설치
+1. `uv sync`를 실행한다.
+2. `.env.example`을 복사해 이름을 `.env`로 바꾸고, 받은 API 키와 LangSmith 키를 넣는다.
+3. `uv run python -m step05.make_hr_db`로 실습용 인사 DB(data/hr.db)를 만든다. 해가 바뀌면 다시 실행한다(연차 기록이 만든 해 기준이다).
+4. (선택) 웹 검색: TAVILY_API_KEY를 넣는다. MCP 시간 서버: `uvx mcp-server-time --help`를 한 번 실행하고 MCP_ENABLED=true.
+
+## 업무 도우미 (에이전트)
+| 도구 | 하는 일 | 조건 |
+|---|---|---|
+| search_rules | 사내 규정 검색 (STEP 04 검색기, .env 설정을 따른다) | 항상 |
+| my_leave | 질문한 직원 본인의 연차 현황 (읽기 전용, 직원 번호는 서버가 정한다) | 항상 |
+| add_business_days | 영업일 계산 (주말 · 창립기념일 제외, 공휴일은 모른다) | 항상 |
+| get_current_time (MCP) / today | 오늘 날짜 | MCP_ENABLED=true면 MCP, 아니면 today |
+| web_search | 규정 밖의 공개 정보 (Tavily) | TAVILY_API_KEY가 있을 때 |
+
+| 키 | 기본값 | 설명 |
+|---|---|---|
+| HR_DB_PATH | data/hr.db | 실습용 인사 DB |
+| AGENT_MAX_STEPS | 6 | 도구를 부르는 차례의 상한. 넘으면 503 |
+| MCP_ENABLED | false | MCP 시간 서버 사용. 연결에 실패하면 today로 돈다 |
+| TAVILY_API_KEY | (빈 값) | 없으면 웹 검색 없이 돈다 |
+
+## API
+| 메서드 | 주소 | 설명 |
+|---|---|---|
+| POST | /agent | 업무 도우미. 답변 + 쓴 도구 기록(steps). employee_id는 요청으로 받는다(실습용, STEP 07에서 인증으로 바꾼다) |
+| POST | /ask | 규정 문서를 검색해 답변 + 검색된 조항(contexts) + 검색한 질문(search_query). 앞 대화는 history로 보낸다(최근 6개) |
+| POST | /chat | 자유 대화. 질문하고 답변 받기 |
+| GET | /chat/{session_id}/history | 대화 기록 |
+| DELETE | /chat/{session_id} | 대화 초기화 |
+
+## 구조 (추가된 줄)
+| 위치 | 설명 |
+|---|---|
+| app/agent/ | tools.py(도구) · simple_agent.py(직접 만든 루프) · mcp_tools.py(MCP) · service.py(run_agent) |
+| app/routers/agent.py | /agent |
+| prompts/agent.md | 에이전트 지시문 |
+| evals/agent_cases.jsonl · agent_eval.py | 에이전트 평가셋(12문항) · 도구 선택 + 규칙 채점 |
+| tests/test_agent.py | 가짜 LLM으로 에이전트 · 도구 · 엔드포인트 · 채점기 테스트 (API 비용 없음) |
+| ui.py | 업무 도우미 / 규정 검색 / 자유 대화, 직원 선택 |
+
+## 에이전트 점수표
+에이전트 평가셋 12문항 × 3회. 도구 선택 = 써야 할 도구를 다 쓴 비율, 규칙 = grade_rule 통과 비율.
+
+| 버전 | 설정 | 도구 선택(평균) | 규칙(평균) | 둘 다(평균/최저) | 평균 도구 수 | 문항당 |
+|---|---|---|---|---|---|---|
+| v0.5-agent | hybrid + rewrite, MCP on |  |  |  |  |  |
+
+## 평가 방법 (추가된 줄)
+uv run python -m evals.agent_eval --runs 3 --label 이름   # 에이전트 점수 (LANGSMITH_TRACING=false로)
+uv run pytest tests/test_agent.py                           # API 비용 없이 도는 에이전트 테스트
+
+## 알려진 한계 (추가된 줄)
+- employee_id를 요청으로 받는다. 누구나 다른 직원 번호를 넣을 수 있다(실습용). 인증은 STEP 07
+- 쓰기 도구(연차 신청 등)는 없다. 사람 승인 뒤 처리하는 흐름은 STEP 06
+- add_business_days는 법정 공휴일을 모른다
+- 실습용 인사 DB(data/hr.db)는 만든 해의 연차만 있다. 해가 바뀌면 make_hr_db를 다시 실행한다
+- search_rules 안에서 질문 다시 쓰기가 한 번 더 돈다(QUERY_REWRITE=rewrite). 에이전트에서는 none이 더 쌀 수 있다
+- 에이전트는 답을 다 만든 뒤에야 화면에 보인다. 중간 과정 스트리밍은 STEP 07s

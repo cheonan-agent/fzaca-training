@@ -11,6 +11,7 @@ evals/results/
 data/vectordb/
 data/vectordb_v04/
 data/practice_*/
+data/hr.db
 
 # 모델 폴더
 models/

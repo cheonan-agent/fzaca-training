@@ -34,7 +34,7 @@ async def handle(question: str) -> str:
 
 
 async def main() -> None:
-    for q in ["출장 보고서는 언제까지 내?", "내 연차 몇 개 남았어?", "안녕!"]:
+    for q in ["출장 보고서는 언제까지 내?", "내 연차 몇 개 남았어?", "안녕!", "내 연차가 며칠 남았고, 내년으로 이월돼?"]:
         print(f"Q. {q}\n  {await handle(q)}")
 
 
