@@ -26,6 +26,9 @@ async def main() -> None:
                     print(f"[{node}] 결과: {m.text[:50]}")
             if change.get("answer"):
                 print(f"[{node}] 답: {change['answer']['answer']}")
+    # 확장 — step06/graph_agent_demo.py의 main() 안
+    async for chunk in graph.astream({"messages": [HumanMessage(question)]}, stream_mode="values"):
+        print(f"메시지 {len(chunk['messages'])}개 — 마지막: {type(chunk['messages'][-1]).__name__}")
 
 
 asyncio.run(main())

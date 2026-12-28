@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.llm import chat_model
 from app.rag.chain import build_retriever, format_docs
-from app.config import HR_DB_PATH
+from app.config import HR_DB_PATH, RAG_CHECK
 
 import sqlite3
 from contextlib import closing
@@ -96,6 +96,7 @@ def count_business_days(start: str, end: str) -> str:
 # app/agent/tools.py — 1장 도구 아래에 추가
 # ── 4장: 내 RAG를 도구로 ──────────────────────────────────────
 _retriever = None  # 처음 부를 때 만든다 (벡터 DB · 키워드 검색 준비)
+_checked = None  # STEP 06: 채점하며 다시 찾는 검색 그래프
 
 
 @tool
@@ -104,10 +105,18 @@ async def search_rules(query: str) -> str:
     연차·휴가·근무시간·출장·보안·교육·복리후생처럼 회사 제도를 묻는 질문이면 답하기 전에 반드시 쓴다.
     query에는 규정 용어를 쓴 짧은 검색 문장을 넣는다(예: '조부모 사망 경조 휴가').
     질문에 주제가 여러 개면 주제마다 따로 부른다."""
-    global _retriever
+    global _retriever, _checked
     if _retriever is None:
         _retriever = build_retriever()  # STEP 04에서 만든 검색기 그대로 (.env 설정을 따른다)
-    docs = await _retriever.ainvoke(query)
+    if RAG_CHECK:  # STEP 06 2장: 채점 → 쓸모없으면 질문을 바꿔 다시 찾는다
+        if _checked is None:
+            from app.graph.self_rag import build_checked_retriever
+
+            _checked = build_checked_retriever(search=_retriever)
+        state = await _checked.ainvoke({"question": query})
+        docs = state["kept"]
+    else:
+        docs = await _retriever.ainvoke(query)
     return format_docs(docs) if docs else "관련 조항을 찾지 못했다"
 
 

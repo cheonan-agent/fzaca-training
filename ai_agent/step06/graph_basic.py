@@ -44,16 +44,24 @@ def _is_date(text: str) -> bool:
         return False
 
 
+def explain(state: DeadlineState) -> dict:
+    return {"log": [f"explain: 기한은 {state['deadline']}까지이다"]}
+
+
 # ④ Edge — 노드를 잇고, 컴파일하면 실행할 수 있는 그래프가 된다
 builder = StateGraph(DeadlineState)
 builder.add_node("check", check)
 builder.add_node("calculate", calculate)
 builder.add_node("reject", reject)
+builder.add_node("explain", explain)
+builder.add_edge("calculate", "explain")  # calculate → END 대신
 builder.add_edge(START, "check")
 builder.add_conditional_edges("check", route, ["calculate", "reject"])
-builder.add_edge("calculate", END)
+# builder.add_edge("calculate", END)
+builder.add_edge("explain", END)
 builder.add_edge("reject", END)
 graph = builder.compile()
+
 
 if __name__ == "__main__":
     print(graph.get_graph().draw_mermaid())
