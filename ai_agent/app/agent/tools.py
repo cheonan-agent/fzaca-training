@@ -153,19 +153,57 @@ def make_hr_tools(employee_id: str) -> list[BaseTool]:
             f"사용 {used:g}일, 남은 일수 {granted_days - used:g}일. 최근 사용: {recent}"
         )
 
-    # 확장 — app/agent/tools.py의 make_hr_tools() 안, my_leave 아래
+    # ── STEP 06 4장: 쓰기 도구 (사람 승인 뒤에만 실행된다) ───────────
     @tool
-    def draft_leave_request(start: str, days: float, reason: str) -> str:
-        """연차 신청서의 초안 글만 만든다. 실제로 신청하거나 저장하지 않는다.
-        직원이 '연차 신청서 써 줘'처럼 초안을 부탁할 때 쓴다. start는 YYYY-MM-DD, days는 0.5 단위다."""
+    def submit_leave_request(start: str, days: float, reason: str) -> str:
+        """질문한 직원 본인의 연차를 실제로 신청한다(인사 DB에 신청 기록을 남긴다).
+        직원이 '연차 신청해 줘'처럼 신청을 분명히 부탁하고 시작일 · 일수가 정해졌을 때만 쓴다.
+        날짜나 일수가 분명하지 않으면 부르지 말고 먼저 묻는다. 실행 전에 시스템이 직원에게 승인을 받는다.
+        start는 YYYY-MM-DD, days는 0.5 단위(반차 0.5)다."""
+        try:
+            start_day = date.fromisoformat(start)
+        except ValueError:
+            return f"날짜 형식이 잘못됐다: {start} — YYYY-MM-DD로 넣어야 한다"
         if days <= 0 or days * 2 != int(days * 2):
             return "days는 0.5 단위의 양수여야 한다"
-        return (
-            f"[연차 신청서 초안] 신청자 {employee_id} · 시작일 {start} · {days:g}일 · 사유: {reason}\n"
-            "이 초안은 저장되지 않았다. 사용 예정일 3일 전까지 전자결재에서 직접 올려야 한다(제26조)."
-        )
+        if (start_day - date.today()).days < 3:  # 제26조: 사용 예정일 3일 전까지 신청
+            return "신청하지 못했다: 연차는 사용 예정일 3일 전까지 신청해야 한다(제26조)"
+        if start_day.weekday() >= 5:
+            return "신청하지 못했다: 시작일이 주말이다. 연차는 근무일에 쓴다"
+        with closing(sqlite3.connect(HR_DB_PATH)) as conn, conn:  # 쓰기 연결은 이 도구 안에서만 연다
+            granted = conn.execute(
+                "SELECT days FROM leave_grant WHERE employee_id = ? AND year = ?", (employee_id, start_day.year)
+            ).fetchone()
+            used = conn.execute(
+                "SELECT COALESCE(SUM(days), 0) FROM leave_usage WHERE employee_id = ? AND use_date LIKE ?",
+                (employee_id, f"{start_day.year}-%"),
+            ).fetchone()[0]
+            pending = conn.execute(
+                "SELECT COALESCE(SUM(days), 0) FROM leave_requests WHERE employee_id = ? AND status = '신청' AND start_date LIKE ?",
+                (employee_id, f"{start_day.year}-%"),
+            ).fetchone()[0]
+            left = (granted[0] if granted else 0) - used - pending
+            if days > left:
+                return f"신청하지 못했다: 남은 연차({left:g}일)보다 많다"
+            cur = conn.execute(
+                "INSERT INTO leave_requests (employee_id, start_date, days, reason, status, created_at) "
+                "VALUES (?, ?, ?, ?, '신청', datetime('now', 'localtime'))",
+                (employee_id, start, days, reason),
+            )
+        return f"연차 신청 완료 — 신청 번호 {cur.lastrowid}, {start}부터 {days:g}일, 사유: {reason}. 부서장 승인을 기다린다."
 
-    return [my_leave, draft_leave_request]
+    @tool
+    def cancel_leave_request(request_id: int) -> str:
+        """질문한 직원 본인이 낸 연차 신청 하나를 취소한다. 신청 번호(request_id)는 신청 완료 안내에 나온 번호다.
+        실행 전에 시스템이 직원에게 승인을 받는다."""
+        with closing(sqlite3.connect(HR_DB_PATH)) as conn, conn:
+            cur = conn.execute(
+                "UPDATE leave_requests SET status = '취소' WHERE request_id = ? AND employee_id = ? AND status = '신청'",
+                (request_id, employee_id),  # 본인 것 · 아직 '신청' 상태인 것만
+            )
+        return f"신청 번호 {request_id}를 취소했다" if cur.rowcount else f"취소할 수 있는 신청 {request_id}이 없다"
+
+    return [my_leave, submit_leave_request, cancel_leave_request]
 
 
 # app/agent/tools.py — 파일 끝에 추가

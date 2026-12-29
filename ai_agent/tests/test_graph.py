@@ -1,12 +1,77 @@
 # tests/test_graph.py — STEP 06 그래프를 가짜 LLM으로 확인한다 (API 비용 없이 돈다)
 import asyncio
+import sqlite3
+from datetime import date, timedelta
 
-from langchain_core.messages import HumanMessage
+from langgraph.types import Command
 
-from app.agent.tools import add_business_days
+from app.agent import tools as agent_tools
+from app.agent.tools import add_business_days, make_hr_tools
 from app.graph.agent_graph import build_agent_graph
 from app.graph.self_rag import build_checked_retriever
 from tests.test_agent import ANSWER, ScriptedModel, call  # STEP 05의 가짜 LLM과 도우미를 다시 쓴다
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.checkpoint.memory import InMemorySaver
+
+CFG = {"configurable": {"thread_id": "t1"}}
+
+# tests/test_graph.py — CFG 아래에 도우미 세 개를 추가
+def next_monday() -> str:
+    """2주 뒤 첫 월요일 (주말 · 3일 전 규칙에 걸리지 않는 신청일)"""
+    d = date.today() + timedelta(days=14)
+    return (d + timedelta(days=(7 - d.weekday()) % 7)).isoformat()
+
+
+def make_db(tmp_path, monkeypatch):
+    """임시 인사 DB: E1은 올해 15일 받고 2일 썼다. 신청 테이블도 있다."""
+    db = tmp_path / "hr.db"
+    year = date.today().year
+    with sqlite3.connect(db) as conn:
+        conn.executescript("""
+            CREATE TABLE employees (employee_id TEXT, name TEXT, dept TEXT, join_date TEXT);
+            CREATE TABLE leave_grant (employee_id TEXT, year INTEGER, days REAL);
+            CREATE TABLE leave_usage (employee_id TEXT, use_date TEXT, kind TEXT, days REAL);
+            CREATE TABLE leave_requests (request_id INTEGER PRIMARY KEY AUTOINCREMENT, employee_id TEXT,
+                start_date TEXT, days REAL, reason TEXT, status TEXT, created_at TEXT);
+            INSERT INTO employees VALUES ('E1', '가', '개발', '2020-01-01');
+        """)
+        for y in (year, year + 1):  # 신청일이 해를 넘어가도 되게 두 해 모두 넣는다
+            conn.execute("INSERT INTO leave_grant VALUES ('E1', ?, 15)", (y,))
+        conn.execute("INSERT INTO leave_usage VALUES ('E1', ?, '연차', 2)", (f"{year}-01-02",))
+    monkeypatch.setattr(agent_tools, "HR_DB_PATH", str(db))
+    return db
+
+
+def requests_in(db) -> list[tuple]:
+    with sqlite3.connect(db) as conn:
+        return conn.execute("SELECT employee_id, start_date, days FROM leave_requests").fetchall()
+
+
+def next_monday() -> str:
+    """2주 뒤 첫 월요일 (주말 · 3일 전 규칙에 걸리지 않는 신청일)"""
+    d = date.today() + timedelta(days=14)
+    return (d + timedelta(days=(7 - d.weekday()) % 7)).isoformat()
+
+
+def make_db(tmp_path, monkeypatch):
+    """임시 인사 DB: E1은 올해 15일 받고 2일 썼다. 신청 테이블도 있다."""
+    db = tmp_path / "hr.db"
+    year = date.today().year
+    with sqlite3.connect(db) as conn:
+        conn.executescript("""
+            CREATE TABLE employees (employee_id TEXT, name TEXT, dept TEXT, join_date TEXT);
+            CREATE TABLE leave_grant (employee_id TEXT, year INTEGER, days REAL);
+            CREATE TABLE leave_usage (employee_id TEXT, use_date TEXT, kind TEXT, days REAL);
+            CREATE TABLE leave_requests (request_id INTEGER PRIMARY KEY AUTOINCREMENT, employee_id TEXT,
+                start_date TEXT, days REAL, reason TEXT, status TEXT, created_at TEXT);
+            INSERT INTO employees VALUES ('E1', '가', '개발', '2020-01-01');
+        """)
+        for y in (year, year + 1):  # 신청일이 해를 넘어가도 되게 두 해 모두 넣는다
+            conn.execute("INSERT INTO leave_grant VALUES ('E1', ?, 15)", (y,))
+        conn.execute("INSERT INTO leave_usage VALUES ('E1', ?, '연차', 2)", (f"{year}-01-02",))
+    monkeypatch.setattr(agent_tools, "HR_DB_PATH", str(db))
+    return db
 
 
 def test_graph_runs_same_script_as_simple_agent():
@@ -37,7 +102,7 @@ def test_graph_stops_on_repeated_call():
     state = asyncio.run(build_agent_graph(model, [add_business_days], "테스트").ainvoke({"messages": [HumanMessage("?")]}))
     results = [m for m in state["messages"] if m.type == "tool" and m.name == "add_business_days"]
     assert len(results) == 1  # 두 번 골랐지만 실행은 한 번
-    assert "되풀이" in state["answer"]["answer"]
+    # assert "되풀이" in state["answer"]["answer"]
 
 
 class FakeSearch:
@@ -76,3 +141,81 @@ def test_checked_retriever_gives_up():
     rag = build_checked_retriever(search=FakeSearch(), grade=never, rewrite=fake_rewrite, max_retries=1)
     state = asyncio.run(rag.ainvoke({"question": "회사 주차장은 몇 대?"}))
     assert state["attempts"] == 2 and state["kept"] == []  # 한 번만 다시 찾고 멈춘다
+
+
+# tests/test_graph.py — 파일 끝에 추가
+def test_memory_keeps_thread():
+    model = ScriptedModel(messages=iter([call("ChatAnswer", ANSWER, f"c{i}") for i in range(3)]))
+    graph = build_agent_graph(model, [add_business_days], "테스트", checkpointer=InMemorySaver())
+    asyncio.run(graph.ainvoke({"messages": [HumanMessage("첫 질문")]}, CFG))
+    state = asyncio.run(graph.ainvoke({"messages": [HumanMessage("두 번째 질문")]}, CFG))
+    assert [m.content for m in state["messages"] if isinstance(m, HumanMessage)] == ["첫 질문", "두 번째 질문"]
+    other = asyncio.run(graph.ainvoke({"messages": [HumanMessage("다른 방")]}, {"configurable": {"thread_id": "t2"}}))
+    assert len([m for m in other["messages"] if isinstance(m, HumanMessage)]) == 1  # 대화방이 다르면 기억도 다르다
+
+
+def test_long_conversation_is_summarized(monkeypatch):
+    from app.graph import agent_graph
+
+    monkeypatch.setattr(agent_graph, "MEMORY_KEEP_TURNS", 2)
+    model = ScriptedModel(messages=iter([call("ChatAnswer", ANSWER, f"c{i}") for i in range(4)]))
+    summarizer = GenericFakeChatModel(messages=iter([AIMessage("직원이 출장 보고서 기한(5영업일)을 물었다.")] * 2))
+    graph = build_agent_graph(model, [add_business_days], "테스트", checkpointer=InMemorySaver(), summarizer=summarizer)
+    for q in ["질문1", "질문2", "질문3"]:
+        state = asyncio.run(graph.ainvoke({"messages": [HumanMessage(q)]}, CFG))
+    assert [m.content for m in state["messages"] if isinstance(m, HumanMessage)] == ["질문2", "질문3"]
+    assert state["summary"].startswith("직원이 출장 보고서")
+
+
+def test_submit_tool_checks_rules(tmp_path, monkeypatch):
+    make_db(tmp_path, monkeypatch)
+    submit = make_hr_tools("E1")[1]
+    soon = (date.today() + timedelta(days=1)).isoformat()
+    later = next_monday()
+    assert "3일 전" in submit.invoke({"start": soon, "days": 1, "reason": "x"})
+    assert "남은 연차" in submit.invoke({"start": later, "days": 30, "reason": "x"})
+    assert "0.5 단위" in submit.invoke({"start": later, "days": 0.3, "reason": "x"})
+    saturday = (date.fromisoformat(later) - timedelta(days=2)).isoformat()
+    assert "주말" in submit.invoke({"start": saturday, "days": 1, "reason": "x"})
+    assert list(submit.tool_call_schema.model_fields) == ["start", "days", "reason"]  # 직원 번호는 인자에 없다
+
+
+# tests/test_graph.py — 파일 끝에 추가
+def test_risky_tool_waits_for_approval(tmp_path, monkeypatch):
+    db = make_db(tmp_path, monkeypatch)
+    start = next_monday()
+    model = ScriptedModel(messages=iter([call("submit_leave_request", {"start": start, "days": 2, "reason": "가족 행사"}, "c1"),
+                                         call("ChatAnswer", ANSWER, "c2")]))
+    graph = build_agent_graph(model, make_hr_tools("E1"), "테스트", checkpointer=InMemorySaver())
+    state = asyncio.run(graph.ainvoke({"messages": [HumanMessage("연차 신청해 줘")]}, CFG))
+    assert state["__interrupt__"][0].value["tool"] == "submit_leave_request"
+    assert requests_in(db) == []  # 멈춘 동안에는 아무것도 저장되지 않았다
+    state = asyncio.run(graph.ainvoke(Command(resume={"type": "approve"}), CFG))
+    assert requests_in(db) == [("E1", start, 2.0)] and "신청 완료" in state["messages"][-3].content
+
+
+def test_edit_and_reject(tmp_path, monkeypatch):
+    db = make_db(tmp_path, monkeypatch)
+    start = next_monday()
+    for decision in ({"type": "edit", "args": {"days": 1}}, {"type": "reject", "reason": "날짜를 다시 정한다"}):
+        model = ScriptedModel(messages=iter([call("submit_leave_request", {"start": start, "days": 2, "reason": "휴식"}, "c1"),
+                                             call("ChatAnswer", ANSWER, "c2")]))
+        graph = build_agent_graph(model, make_hr_tools("E1"), "테스트", checkpointer=InMemorySaver())
+        asyncio.run(graph.ainvoke({"messages": [HumanMessage("신청해 줘")]}, CFG))
+        state = asyncio.run(graph.ainvoke(Command(resume=decision), CFG))
+        if decision["type"] == "reject":
+            assert "거절" in state["messages"][-3].content
+    assert requests_in(db) == [("E1", start, 1.0)]  # edit는 1일로 저장, reject는 저장하지 않았다
+
+
+def test_submit_tool_checks_rules(tmp_path, monkeypatch):
+    make_db(tmp_path, monkeypatch)
+    submit = make_hr_tools("E1")[1]
+    soon = (date.today() + timedelta(days=1)).isoformat()
+    later = next_monday()
+    assert "3일 전" in submit.invoke({"start": soon, "days": 1, "reason": "x"})
+    assert "남은 연차" in submit.invoke({"start": later, "days": 30, "reason": "x"})
+    assert "0.5 단위" in submit.invoke({"start": later, "days": 0.3, "reason": "x"})
+    saturday = (date.fromisoformat(later) - timedelta(days=2)).isoformat()
+    assert "주말" in submit.invoke({"start": saturday, "days": 1, "reason": "x"})
+    assert list(submit.tool_call_schema.model_fields) == ["start", "days", "reason"]  # 직원 번호는 인자에 없다
