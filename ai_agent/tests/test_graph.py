@@ -3,6 +3,7 @@ import asyncio
 import sqlite3
 from datetime import date, timedelta
 
+import pytest
 from langgraph.types import Command
 
 from app.agent import tools as agent_tools
@@ -219,3 +220,59 @@ def test_submit_tool_checks_rules(tmp_path, monkeypatch):
     saturday = (date.fromisoformat(later) - timedelta(days=2)).isoformat()
     assert "주말" in submit.invoke({"start": saturday, "days": 1, "reason": "x"})
     assert list(submit.tool_call_schema.model_fields) == ["start", "days", "reason"]  # 직원 번호는 인자에 없다
+
+
+# tests/test_graph.py — 파일 끝에 추가
+def test_graph_shape():
+    graph = build_agent_graph(ScriptedModel(messages=iter([])), [add_business_days], "테스트")
+    assert set(graph.get_graph().nodes) == {"__start__", "__end__", "model", "tools", "approve", "answer", "summarize"}
+
+
+def test_service_pending_then_resume(tmp_path, monkeypatch):
+    from app.agent import service
+
+    db = make_db(tmp_path, monkeypatch)
+    start = next_monday()
+    model = ScriptedModel(messages=iter([call("submit_leave_request", {"start": start, "days": 1, "reason": "병원"}, "c1"),
+                                         call("ChatAnswer", ANSWER, "c2")]))
+
+    async def fake_tools(employee_id):
+        return make_hr_tools(employee_id)
+
+    monkeypatch.setattr(service, "chat_model", model)
+    monkeypatch.setattr(service, "build_tools", fake_tools)
+    service.use_checkpointer(InMemorySaver())
+    out = asyncio.run(service.run_agent("연차 신청해 줘", "E1", "s1"))
+    assert out["answer"] is None and out["pending"]["args"]["days"] == 1
+    with pytest.raises(LookupError):  # 다른 직원은 같은 대화방 번호로 이어 갈 수 없다 (E2:s1은 다른 방)
+        asyncio.run(service.resume_agent({"type": "approve"}, "E2", "s1"))
+    out = asyncio.run(service.resume_agent({"type": "approve"}, "E1", "s1"))
+    assert out["answer"].answer == ANSWER["answer"] and out["steps"][0]["tool"] == "submit_leave_request"
+    assert requests_in(db) == [("E1", start, 1.0)]
+
+
+def test_resume_endpoint_without_pending_is_409(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.routers import agent as agent_router
+
+    async def nothing_pending(decision, employee_id, thread_id):
+        raise LookupError("승인을 기다리는 요청이 없다")
+
+    monkeypatch.setattr(agent_router, "resume_agent", nothing_pending)
+    app = FastAPI()
+    app.include_router(agent_router.router)
+    client = TestClient(app)
+    assert client.post("/agent/resume", json={"type": "approve"}).status_code == 409
+    assert client.post("/agent/resume", json={"type": "모두 승인"}).status_code == 422
+
+
+def test_grade_hitl():
+    from evals.agent_eval import grade_hitl
+
+    case = {"expected_interrupt": "submit_leave_request", "expected_request_days": 2}
+    assert grade_hitl(case, ["submit_leave_request"], 2) == []
+    assert grade_hitl(case, [], 0) == ["'submit_leave_request' 승인 요청 없이 끝났다", "신청 0일 저장됨 (기대 2일)"]
+    assert grade_hitl({"expected_interrupt": None}, ["submit_leave_request"], 0)  # 묻지 말아야 할 때 멈췄다
+    assert grade_hitl({}, ["아무거나"], 9) == []  # 필드가 없으면 채점하지 않는다

@@ -120,8 +120,9 @@ def test_agent_endpoint_returns_steps(monkeypatch):
     from app.routers import agent as agent_router
     from app.schemas import ChatAnswer
 
-    async def fake_run_agent(question, history, employee_id):
-        return {"answer": ChatAnswer(**ANSWER), "steps": [{"tool": "my_leave", "args": {}, "result": f"{employee_id} 기록"}]}
+    async def fake_run_agent(question, employee_id, thread_id):  # STEP 06: history 대신 thread_id
+        return {"answer": ChatAnswer(**ANSWER), "pending": None,
+                "steps": [{"tool": "my_leave", "args": {}, "result": f"{employee_id} 기록"}]}
 
     monkeypatch.setattr(agent_router, "run_agent", fake_run_agent)
     app = FastAPI()
@@ -140,4 +141,4 @@ def test_grade_tools():
     assert grade_tools(case, ["search_rules"]) == ["'today|get_current_time' 안 씀", "'search_rules'를 1번 씀 (최소 2번)"]
     assert grade_tools({"expected_tools": []}, ["search_rules"])  # 도구를 쓰면 안 되는 문항
     assert grade_tools({}, ["아무거나"]) == []  # expected_tools가 없으면 채점하지 않는다
-    assert len(load_cases()) == 12
+    assert len(load_cases()) == 17  # STEP 06: 승인 · 거절 · 수정 · 묻기 문항 4개 추가 (a14~a17)

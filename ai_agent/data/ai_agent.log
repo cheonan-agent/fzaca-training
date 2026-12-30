@@ -389,3 +389,262 @@
 2026-12-24 11:31:10,150 [INFO] app.routers.agent - 에이전트 도구 ['my_leave'] → 답변 근거 []
 2026-12-24 11:31:12,348 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
 2026-12-24 11:31:12,351 [INFO] app.routers.agent - 에이전트 도구 [] → 답변 근거 []
+2026-12-30 12:23:16,027 [INFO] app.agent.mcp_tools - MCP 도구 3개: ['get_current_time', 'convert_time', 'get_time_ago']
+2026-12-30 12:23:17,721 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:23:17,795 [INFO] app.routers.agent - 승인 대기: submit_leave_request {'start': '2026-12-30', 'days': 2, 'reason': '이사'}
+2026-12-30 12:24:29,153 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 400 Bad Request"
+2026-12-30 12:24:29,157 [ERROR] app.routers.agent - 에이전트 실행 실패
+Traceback (most recent call last):
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_openai\chat_models\base.py", line 2351, in _agenerate
+    await self.root_async_client.responses.with_raw_response.create(
+        **payload
+    )
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\openai\_legacy_response.py", line 382, in wrapped
+    return cast(LegacyAPIResponse[R], await func(*args, **kwargs))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 3406, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<52 lines>...
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\openai\_base_client.py", line 2090, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\openai\_base_client.py", line 1875, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - No tool output found for function call call_77f2e088db534355a06fc3b5012448fe.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\user\github\fzaca-training\ai_agent\app\routers\agent.py", line 68, in guarded
+    return await coro
+           ^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\app\agent\service.py", line 66, in run_agent
+    state = await graph.ainvoke({"messages": [*seed, HumanMessage(question)], "answer": None}, config)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\pregel\main.py", line 4206, in ainvoke
+    async for chunk in self.astream(
+    ...<30 lines>...
+            chunks.append(chunk)
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\pregel\main.py", line 3557, in astream
+    async for _ in runner.atick(
+    ...<16 lines>...
+            yield o
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\pregel\_runner.py", line 402, in atick
+    await arun_with_retry(
+    ...<15 lines>...
+    )
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\pregel\_retry.py", line 758, in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 836, in ainvoke
+    input = await asyncio.create_task(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        step.ainvoke(input, config, **kwargs), context=context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 554, in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\app\graph\agent_graph.py", line 39, in call_model
+    ai = await llm.ainvoke([SystemMessage(system), *state["messages"]])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\runnables\base.py", line 6020, in ainvoke
+    return await self.bound.ainvoke(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 577, in ainvoke
+    llm_result = await self.agenerate_prompt(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 1966, in agenerate_prompt
+    return await self.agenerate(
+           ^^^^^^^^^^^^^^^^^^^^^
+        prompt_messages, stop=stop, callbacks=callbacks, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 1924, in agenerate
+    raise exceptions[0]
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 2265, in _agenerate_with_cache
+    result = await self._agenerate(
+             ^^^^^^^^^^^^^^^^^^^^^^
+        messages, stop=stop, run_manager=run_manager, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_openai\chat_models\base.py", line 2383, in _agenerate
+    _handle_openai_bad_request(e)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_openai\chat_models\base.py", line 746, in _handle_openai_bad_request
+    raise OpenAIInvalidRequestError(
+        message=e.message, response=e.response, body=e.body
+    ) from e
+langchain_openai.chat_models.base.OpenAIInvalidRequestError: Error code: 400 - No tool output found for function call call_77f2e088db534355a06fc3b5012448fe.
+During task with name 'model' and id 'dca0ceac-16ab-51b1-6cea-990b01ef31e5'
+2026-12-30 12:24:55,991 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 400 Bad Request"
+2026-12-30 12:24:55,995 [ERROR] app.routers.agent - 에이전트 실행 실패
+Traceback (most recent call last):
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_openai\chat_models\base.py", line 2351, in _agenerate
+    await self.root_async_client.responses.with_raw_response.create(
+        **payload
+    )
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\openai\_legacy_response.py", line 382, in wrapped
+    return cast(LegacyAPIResponse[R], await func(*args, **kwargs))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 3406, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<52 lines>...
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\openai\_base_client.py", line 2090, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\openai\_base_client.py", line 1875, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - No tool output found for function call call_77f2e088db534355a06fc3b5012448fe.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\user\github\fzaca-training\ai_agent\app\routers\agent.py", line 68, in guarded
+    return await coro
+           ^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\app\agent\service.py", line 66, in run_agent
+    state = await graph.ainvoke({"messages": [*seed, HumanMessage(question)], "answer": None}, config)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\pregel\main.py", line 4206, in ainvoke
+    async for chunk in self.astream(
+    ...<30 lines>...
+            chunks.append(chunk)
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\pregel\main.py", line 3557, in astream
+    async for _ in runner.atick(
+    ...<16 lines>...
+            yield o
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\pregel\_runner.py", line 402, in atick
+    await arun_with_retry(
+    ...<15 lines>...
+    )
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\pregel\_retry.py", line 758, in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 836, in ainvoke
+    input = await asyncio.create_task(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        step.ainvoke(input, config, **kwargs), context=context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 554, in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\app\graph\agent_graph.py", line 39, in call_model
+    ai = await llm.ainvoke([SystemMessage(system), *state["messages"]])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\runnables\base.py", line 6020, in ainvoke
+    return await self.bound.ainvoke(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 577, in ainvoke
+    llm_result = await self.agenerate_prompt(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 1966, in agenerate_prompt
+    return await self.agenerate(
+           ^^^^^^^^^^^^^^^^^^^^^
+        prompt_messages, stop=stop, callbacks=callbacks, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 1924, in agenerate
+    raise exceptions[0]
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 2265, in _agenerate_with_cache
+    result = await self._agenerate(
+             ^^^^^^^^^^^^^^^^^^^^^^
+        messages, stop=stop, run_manager=run_manager, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_openai\chat_models\base.py", line 2383, in _agenerate
+    _handle_openai_bad_request(e)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\user\github\fzaca-training\ai_agent\.venv\Lib\site-packages\langchain_openai\chat_models\base.py", line 746, in _handle_openai_bad_request
+    raise OpenAIInvalidRequestError(
+        message=e.message, response=e.response, body=e.body
+    ) from e
+langchain_openai.chat_models.base.OpenAIInvalidRequestError: Error code: 400 - No tool output found for function call call_77f2e088db534355a06fc3b5012448fe.
+During task with name 'model' and id 'c842d62b-6bbd-6d39-b317-b38c37400cee'
+2026-12-30 12:25:20,592 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:25:22,025 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:25:22,038 [INFO] app.routers.agent - 승인 대기: submit_leave_request {'start': '2027-01-06', 'days': 2, 'reason': '이사'}
+2026-12-30 12:27:52,138 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:27:52,152 [INFO] app.routers.agent - 직원 결정: edit
+2026-12-30 12:27:52,153 [INFO] app.routers.agent - 에이전트 도구 ['submit_leave_request'] → 답변 근거 []
+2026-12-30 12:39:33,766 [INFO] app.agent.mcp_tools - MCP 도구 3개: ['get_current_time', 'convert_time', 'get_time_ago']
+2026-12-30 12:39:35,026 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:39:38,558 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:39:39,847 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:39:39,849 [INFO] app.rag.rewrite - 질문 다시 쓰기: '연차 신청 절차 및 신청 기한' → '연차휴가 신청 절차 및 신청 기한'
+2026-12-30 12:39:40,142 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-30 12:39:40,149 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-30 12:39:42,386 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:39:42,403 [INFO] app.routers.agent - 에이전트 도구 ['get_current_time', 'search_rules'] → 답변 근거 ['제26조']
+2026-12-30 12:45:50,029 [INFO] app.agent.mcp_tools - MCP 도구 3개: ['get_current_time', 'convert_time', 'get_time_ago']
+2026-12-30 12:45:51,258 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:45:53,145 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 12:45:53,163 [INFO] app.routers.agent - 에이전트 도구 ['my_leave'] → 답변 근거 []
+2026-12-30 14:02:15,039 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:02:15,054 [INFO] app.routers.agent - 승인 대기: submit_leave_request {'start': '2026-12-14', 'days': 2, 'reason': '이사'}
+2026-12-30 14:02:48,577 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:02:48,595 [INFO] app.routers.agent - 직원 결정: approve
+2026-12-30 14:02:48,596 [INFO] app.routers.agent - 에이전트 도구 ['submit_leave_request'] → 답변 근거 ['제26조']
+2026-12-30 14:03:04,788 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:04,806 [INFO] app.routers.agent - 승인 대기: submit_leave_request {'start': '2026-12-14', 'days': 2, 'reason': '이사'}
+2026-12-30 14:03:14,952 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:14,972 [INFO] app.routers.agent - 직원 결정: approve
+2026-12-30 14:03:14,972 [INFO] app.routers.agent - 에이전트 도구 ['submit_leave_request'] → 답변 근거 ['제26조']
+2026-12-30 14:03:27,932 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:29,730 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:33,654 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:33,670 [INFO] app.routers.agent - 에이전트 도구 ['get_current_time'] → 답변 근거 ['제26조']
+2026-12-30 14:03:43,787 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:45,352 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:48,471 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:49,995 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:51,562 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:51,564 [INFO] app.rag.rewrite - 질문 다시 쓰기: '연차 사용 신청 사용 예정일 며칠 전 신청' → '연차휴가 사용 신청은 사용 예정일 며칠 전까지 해야 하는가?'
+2026-12-30 14:03:51,852 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-30 14:03:51,886 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-30 14:03:53,496 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:55,568 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:03:55,586 [INFO] app.routers.agent - 에이전트 도구 ['get_current_time', 'my_leave', 'search_rules', 'add_business_days'] → 답변 근거 ['제26조']
+2026-12-30 14:09:43,421 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:09:45,417 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:09:45,435 [INFO] app.routers.agent - 에이전트 도구 ['my_leave'] → 답변 근거 []
+2026-12-30 14:09:49,759 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:09:49,773 [INFO] app.routers.agent - 승인 대기: submit_leave_request {'start': '2026-12-14', 'days': 2, 'reason': '이사'}
+2026-12-30 14:09:54,419 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:09:54,437 [INFO] app.routers.agent - 직원 결정: approve
+2026-12-30 14:09:54,437 [INFO] app.routers.agent - 에이전트 도구 ['submit_leave_request'] → 답변 근거 ['제26조']
+2026-12-30 14:10:32,471 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:10:33,524 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:10:33,525 [INFO] app.rag.rewrite - 질문 다시 쓰기: '연차 사용 예정일 신청 기한 3일 전' → '연차 유급휴가 사용 예정일 기준 신청 기한은 어떻게 되나요?'
+2026-12-30 14:10:33,838 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-30 14:10:34,092 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-30 14:10:35,782 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:10:35,796 [INFO] app.routers.agent - 승인 대기: submit_leave_request {'start': '2026-12-14', 'days': 1, 'reason': '이사'}
+2026-12-30 14:10:43,304 [INFO] httpx2 - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-30 14:10:43,322 [INFO] app.routers.agent - 직원 결정: approve
+2026-12-30 14:10:43,322 [INFO] app.routers.agent - 에이전트 도구 ['search_rules', 'submit_leave_request'] → 답변 근거 ['제26조']

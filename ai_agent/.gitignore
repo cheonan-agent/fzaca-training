@@ -12,6 +12,8 @@ data/vectordb/
 data/vectordb_v04/
 data/practice_*/
 data/hr.db
+data/checkpoints.db
+data/checkpoints.db-*
 
 # 모델 폴더
 models/

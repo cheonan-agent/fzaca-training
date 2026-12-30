@@ -6,6 +6,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.tools import tool
 
 from app.agent.tools import add_business_days, make_hr_tools, search_rules, today
+from app.agent.service import extract_steps
 from app.llm import chat_model
 
 RULES_PROMPT = "너는 에이랩 사내 규정 담당이다. search_rules로 조항을 찾아, 찾은 조항만 근거로 조항 번호와 함께 짧게 답한다."
@@ -23,9 +24,11 @@ def make_supervisor(employee_id: str):
 
     @tool
     async def ask_rules_agent(request: str) -> str:
-        """사내 규정 담당에게 묻는다. 연차 · 휴가 · 출장 · 보안 같은 회사 제도를 확인할 때 쓴다."""
+        """사내 규정 담당에게 묻는다. 연차 · 휴가 · 출장 · 보안 같은 회사 제도를 확인할 때 쓴다.
+        담당의 답과 함께 근거 조항 원문을 돌려준다."""
         state = await rules_agent.ainvoke({"messages": [{"role": "user", "content": request}]})
-        return state["messages"][-1].text  # 담당의 마지막 답만 돌려준다 (담당이 본 조항 원문은 팀장에게 가지 않는다)
+        found = "\n\n".join(s["result"] for s in extract_steps(state["messages"]))  # 담당이 찾은 조항 원문
+        return f"[답] {state['messages'][-1].text}\n[근거 조항]\n{found or '없음'}"
 
     @tool
     async def ask_hr_agent(request: str) -> str:
@@ -38,7 +41,7 @@ def make_supervisor(employee_id: str):
 
 async def main() -> None:
     supervisor = make_supervisor("E001")
-    question = "내 남은 연차가 며칠이고, 다 못 쓰면 내년으로 넘길 수 있어?"
+    question = "내가 올해 리프레시 휴가 대상이야?"
     state = await supervisor.ainvoke({"messages": [{"role": "user", "content": question}]})
     print(f"Q. {question}")
     results = {m.tool_call_id: m.text for m in state["messages"] if isinstance(m, ToolMessage)}
