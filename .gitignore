@@ -1,11 +1,39 @@
+# .gitignore — 전체를 이 내용으로 바꾼다
+
+# Python이 만드는 파일
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
 # 가상환경
-.venv/
-venv
+.venv
 
-# 파이썬 캐시
-__pycache__
-
-# API Key
-# Environment variables
+# 비밀값 — 절대 올리지 않는다 (.env.example만 올린다)
 .env
 .env.*
+!.env.example
+
+# 실행하면서 생기는 파일
+data/*.log
+data/*.json
+data/conversations/
+data/vectordb*/
+data/practice_*/
+data/hr.db
+data/checkpoints.db
+data/checkpoints.db-*
+evals/results/
+
+# 내려받은 모델 (크다 — 각자 받는다)
+models/
+
+# 편집기 · OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+ai_agent_step*.zip
