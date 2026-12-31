@@ -1,0 +1,7 @@
+# .gitattributes — 줄바꿈을 저장소에서는 LF로 통일한다 (Windows · Mac · Linux 팀원이 섞여도 diff가 깨끗하다)
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.db binary
+*.pdf binary
+*.hwp binary
